@@ -1,13 +1,13 @@
 import Link from "next/link";
+import { getCopy } from "@/lib/content";
 import { getLanguage } from "@/lib/language-server";
-import { copy } from "@/lib/i18n";
 
 export default async function NotFound() {
-  const language = await getLanguage();
+  const t = (await getCopy())[await getLanguage()];
   return (
     <main className="wrap empty">
-      <h1 className="display">{language === "nl" ? "Pagina niet gevonden" : "Page not found"}</h1>
-      <Link href="/" className="pill solid">{copy[language].explore}</Link>
+      <h1 className="display">{t.missing}</h1>
+      <Link href="/" className="pill solid">{t.explore}</Link>
     </main>
   );
 }

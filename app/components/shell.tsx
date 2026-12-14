@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, Plus } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Menu, Minus, Plus } from "lucide-react";
 import { LanguageSwitch, useLanguage } from "./language";
 import { Brush, Star } from "./marks";
 import { Dialog } from "./dialog";
@@ -45,7 +45,11 @@ function Information({ about, close }: { about: boolean; close: () => void }) {
           <div className="questions">
             {t.questions.map(([question, answer]) => (
               <details key={question}>
-                <summary>{question} <Plus size={19} /></summary>
+                <summary>
+                  {question}
+                  <Plus size={20} aria-hidden="true" />
+                  <Minus size={20} aria-hidden="true" />
+                </summary>
                 <p>{answer}</p>
               </details>
             ))}
@@ -57,7 +61,7 @@ function Information({ about, close }: { about: boolean; close: () => void }) {
   );
 }
 
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({ children, legal }: { children: ReactNode; legal: string[] }) {
   const { t } = useLanguage();
   const pathname = usePathname();
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -68,7 +72,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const navigation = (
     <>
       <Link href="/" className="nav-collection" onClick={close} aria-current={pathname === "/" ? "page" : undefined}>
-        {t.collection}<Brush />
+        {t.collection}{(pathname === "/" || pathname.startsWith("/work/")) && <Brush />}
       </Link>
       <button onClick={() => setPanel("guide")}>{t.guide}</button>
       <button onClick={() => setPanel("about")}>{t.about}</button>
@@ -78,7 +82,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <GalleryContext.Provider value={{ open: setPanel }}>
-      <header className="site-header">
+      <header id="site-header" className="site-header">
         <div className="wrap header-inner">
           <Brand />
           <nav aria-label={t.main}>{navigation}</nav>
@@ -95,6 +99,14 @@ export function Shell({ children }: { children: ReactNode }) {
           <Brand />
           <nav aria-label={t.footer}>{navigation}</nav>
           {contact}
+        </div>
+        <div className="wrap legal-links">
+          {legal.length > 0 && <nav aria-label={t.legal}>
+              {legal.includes("privacy") && <Link href="/privacy">{t.privacy}</Link>}
+              {legal.includes("cookies") && <Link href="/cookies">{t.cookies}</Link>}
+              {legal.includes("terms") && <Link href="/terms">{t.terms}</Link>}
+          </nav>}
+          <a href="#site-header" className="to-top">{t.top} <ArrowUp size={16} /></a>
         </div>
       </footer>
 

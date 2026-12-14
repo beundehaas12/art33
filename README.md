@@ -4,22 +4,23 @@ De collectie, werkpagina’s, formulieren en uitleg zijn beschikbaar in het Nede
 
 ## Je eigen collectie
 
-Vervang vóór publicatie de negen fictieve voorbeelden, de prijzen en de voorbeeldteksten. De schilderijen, de foto van de lijstenmaker, het interieur en het woordmerk zijn gemaakt met de ingebouwde beeldgenerator. De prompts staan in [IMAGE-PROMPTS.md](IMAGE-PROMPTS.md).
+Werken, huurstaffels, aanvragen en alle teksten van de site beheer je op `/admin`. Onder Pages staan de collectie, het verhaal, de vragenlijst en de pagina’s over privacy, cookies en voorwaarden. Maak in Supabase één gebruiker aan en zet openbare registratie uit. Het eerste account dat inlogt, wordt de eigenaar.
 
-1. Neem een rechte foto van alleen het schilderij. De website voegt zelf de lijst toe en toont een impressie in een woonkamer. De weergave in de kamer is een benadering.
-2. Maak de grote en kleine afbeelding met `npm run artwork -- "/pad/naar/foto.jpg" rode-stad`. Gebruik voor elk werk een unieke naam met kleine letters, cijfers en streepjes. De bestanden komen in `public/images`. Het script overschrijft geen bestaande foto's.
-3. Kopieer in [lib/collection.ts](lib/collection.ts) één vermelding bovenaan de lijst en vul de gegevens in. De `slug` moet gelijk zijn aan de gekozen naam, bijvoorbeeld `rode-stad`. De volgorde in dit bestand bepaalt welke werken als nieuwste verschijnen.
-4. Vul breedte en hoogte in centimeters in. Gebruik voor `buy` de koopprijs en voor `rent` het maandbedrag, beide in hele euro’s. Onder `nl` staan de Nederlandse teksten. De kunstenaar en de titel blijven in beide talen gelijk.
-5. Met `focus` bepaal je het middelpunt van de detailopname in procenten vanaf links en boven. Met `wall` kies je de muurkleur.
-6. Stel per werk de `status` in. Gebruik `available` voor beschikbaar, `rented` voor verhuurd of `sold` voor verkocht. Een aanvraag wijzigt de status niet automatisch. Zodra een huurperiode voorbij is, kun je het werk weer op `available` zetten.
+Je kunt een werk zonder foto als concept opslaan. Voor publicatie heb je Nederlandse en Engelse tekst en minstens één foto nodig. Voeg per schilderij maximaal twaalf foto’s toe. De eerste foto komt in de collectie. Fotografeer daarvoor het hele werk met de lijst. Sleep de beelden in de gewenste volgorde of gebruik de pijlen. Met ‘Set cover’ kies je de eerste foto en met ‘Frame detail’ markeer je een close-up van de lijst. Vul desgewenst materiaal en afwerking in beide talen in.
 
-De tekst over de galerie, de lijst en de voorwaarden staat in [lib/i18n.ts](lib/i18n.ts). Controleer of die aansluit bij je werkwijze.
+De negen voorbeeldwerken hebben tijdelijke lijstbeelden. Zodra je eigen foto’s toevoegt of de lijstgegevens invult, vervallen de voorbeeldlijsten. Verwijder bij het vervangen ook het oorspronkelijke voorbeeldschilderij als je het niet meer wilt tonen. De site toont je eigen foto’s zonder een lijst toe te voegen.
+
+De fotovolgorde staat in `work_images.sort` uit [migratie 0005](supabase/migrations/0005_work_photos.sql). De optionele lijstgegevens en het bestandspad van de detailfoto staan samen met de beschrijving in `work_copy.description` in het formaat `art33/work/v1`. Bestaande beschrijvingen in gewone tekst blijven werken.
+
+Zet de status op `available`, `rented` of `sold`. Een aanvraag wijzigt de status niet. Bij een verhuurd werk kun je de terugkomstdatum invullen. Die datum is alleen in het beheer zichtbaar.
+
+Tekst die je onder Pages opslaat staat meteen op de site. Privacy, cookies en voorwaarden blijven verborgen tot je beide talen publiceert. De huurprijs in een aanvraag volgt de staffels onder Rental pricing. De tekst van de huurvraag bewerk je zelf in de vragenlijst.
 
 ## Huur en beschikbaarheid
 
 Bij beschikbare werken ziet de bezoeker de koopprijs en de standaard maandhuur. Bij verhuurde werken kan de bezoeker vragen wanneer het werk terugkomt. Bij verkochte werken kan de bezoeker naar vergelijkbare kunst vragen. De website controleert bij elke aanvraag of de status nog klopt.
 
-De huurder kan 1, 3, 6 of 12 maanden kiezen of via ‘Andere periode’ zelf een aantal maanden invoeren. De korting geldt vanaf de eerste maand voor de hele periode. De website rondt het maandbedrag af op centen en vermenigvuldigt dit met de looptijd.
+De huurder kiest een van de staffels uit het beheer, of via ‘Andere periode’ zelf een aantal maanden. De korting geldt voor de hele periode. De afronding staat ook in het beheer. De beginwaarden zijn: tot op de cent, normaal afgerond, één keer per maand, en daarna vermenigvuldigd met het aantal maanden.
 
 | Huurperiode | Korting |
 | --- | --- |
@@ -28,13 +29,13 @@ De huurder kan 1, 3, 6 of 12 maanden kiezen of via ‘Andere periode’ zelf een
 | 6–11 maanden | 10% |
 | Vanaf 12 maanden | 15% |
 
-Huuraanvragen bevatten de gewenste duur, de eventuele startdatum, de korting, het maandbedrag, de besparing en de totale huurprijs. De berekening staat in [lib/rental.ts](lib/rental.ts). Met `npm test` controleer je de staffels.
+Huuraanvragen bevatten de gewenste duur, de eventuele startdatum, de korting, het maandbedrag, de besparing, de totale huurprijs en de afronding van dat moment. De berekening staat in [lib/rental.ts](lib/rental.ts). Met `npm test` controleer je de staffels.
 
 ## Aanvragen
 
-Elke aanvraag wordt als apart bestand opgeslagen in de afgeschermde projectmap `.data/enquiries`. In Finder kun je deze map openen met Cmd + Shift + G en het volledige pad naar de map. Naast de naam en het e-mailadres kan de bezoeker een telefoonnummer opgeven. Aanvragen voor een werk bevatten ook de gekozen optie, de status, de taal en de titel. Alleen na het opslaan ziet de bezoeker een ontvangstbevestiging.
+Elke aanvraag komt in het beheer onder Enquiries. Naast de naam en het e-mailadres kan de bezoeker een telefoonnummer opgeven. Aanvragen voor een werk bevatten ook de gekozen optie, de status, de taal, de titel en de prijs op het moment van versturen. Alleen na het opslaan ziet de bezoeker een ontvangstbevestiging.
 
-Je neemt zelf contact op via het opgegeven e-mailadres. De site verstuurt geen automatische e-mail en verwerkt geen betalingen. Bij hosting heeft de website een schrijfbare, blijvende opslaglocatie nodig. Met `ART33_INBOX` kun je een andere privémap buiten `public` aanwijzen.
+Je neemt zelf contact op via het opgegeven e-mailadres. De site verstuurt geen automatische e-mail en verwerkt geen betalingen. Een aanvraag verwijder je in het beheer als iemand daarom vraagt.
 
 ## Lokaal bekijken
 

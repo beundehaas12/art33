@@ -1,41 +1,33 @@
-import { useLanguage } from "./language";
-import type { CSSProperties } from "react";
-import type { Painting } from "@/lib/collection";
-
-export const views = ["Framed", "In a room", "Close-up", "Canvas"] as const;
-export type View = typeof views[number];
+import type { Photo } from "@/lib/photography";
 
 type ArtworkProps = {
-  work: Painting;
-  view?: View;
+  photo: Photo;
+  alt: string;
   preview?: boolean;
   priority?: boolean;
 };
 
-export function Artwork({ work, view = "Framed", preview = false, priority = false }: ArtworkProps) {
-  const { language } = useLanguage();
-  const ratio = work.width / work.height;
-  const wall = view === "Framed";
-  const room = view === "In a room";
-  // Keep the entire work in view, allowing a little extra height for portraits.
-  const length = ratio < 1 ? 80 : ratio > 1 ? 82 : 74;
-  const style = {
-    "--wall": work.wall,
-    "--art-width": room ? work.width / 3 + "%" : Math.min(ratio, 1) * length + "%",
-    "--ratio": ratio,
-    "--focus": work.focus.map((n) => n + "%").join(" "),
-  } as CSSProperties;
-  const source = `/images/${work.slug}${preview ? "-preview" : ""}.webp`;
-  const category = wall ? "wall" : room ? "room" : view === "Canvas" ? "flat" : "closeup";
+export function Artwork({ photo, alt, preview = false, priority = false }: ArtworkProps) {
+  const sample = photo.sampleFrame;
+  const source = preview ? photo.preview : photo.image;
+  const loading = priority ? "eager" : "lazy";
+  const fetchPriority = priority ? "high" : "auto";
+
   return (
-    <div style={style} className={`artwork ${category}`}>
-      <div className="picture">
-        <img
-          src={source} alt={language === "nl" ? work.nl.alt : work.alt} width={work.width} height={work.height}
-          loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"}
-          draggable={false}
-        />
-      </div>
+    <div className={`artwork${photo.sampleCrop ? " sample-" + photo.sampleCrop : ""}`}>
+      {sample ? (
+        <div className="sample-stage">
+          <div className="sample-shadow">
+            <div className="sample-print" style={{ clipPath: "inset(" + sample.outer + ")" }}>
+              <img src={"/images/frame-" + sample.asset + (preview ? "-preview" : "") + ".webp"}
+                alt={alt} loading={loading} fetchPriority={fetchPriority} draggable={false} />
+              {sample.opening && <div className="sample-insert" style={{ inset: sample.opening }}>
+                <img src={source} alt="" loading={loading} fetchPriority={fetchPriority} draggable={false} />
+              </div>}
+            </div>
+          </div>
+        </div>
+      ) : <img src={source} alt={alt} loading={loading} fetchPriority={fetchPriority} draggable={false} />}
     </div>
   );
 }

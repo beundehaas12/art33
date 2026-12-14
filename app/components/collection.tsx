@@ -2,45 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { ArrowDownUp, ArrowUpRight, Check, ChevronDown, List, X } from "lucide-react";
+import { useCatalogue } from "./use-catalogue";
+import { ArrowDownUp, ArrowUpRight, Check, ChevronDown, List, SlidersHorizontal, X } from "lucide-react";
 import { useLanguage } from "./language";
-import { works, dimensions, statuses, type Painting } from "@/lib/collection";
+import { dimensions, type Painting } from "@/lib/collection";
+import { useSiteData } from "./catalogue";
 import { Availability } from "./availability";
 import { useGallery } from "./shell";
 import { Artwork } from "./artwork";
 import { Brush, Star } from "./marks";
 
-function useFilters() {
-  const { t, priceOf: euro } = useLanguage();
-  const sizes = [
-    { id: "small", label: t.sizes[0], detail: t.under80, test: (n: number) => n <= 80 },
-    { id: "medium", label: t.sizes[1], detail: "81–100 cm", test: (n: number) => n > 80 && n <= 100 },
-    { id: "large", label: t.sizes[2], detail: t.over100, test: (n: number) => n > 100 },
-  ];
-  const prices = (["buy", "rent"] as const).flatMap((mode) => {
-    const [low, high] = mode === "buy" ? [1000, 1500] : [50, 70];
-    const suffix = mode === "rent" ? " / " + t.month : "";
-    return [
-      { id: mode + "-low", label: t.under + " " + euro(low) + suffix, test: (w: Painting) => w[mode] < low },
-      { id: mode + "-mid", label: euro(low) + " – " + euro(high) + suffix, test: (w: Painting) => w[mode] >= low && w[mode] <= high },
-      { id: mode + "-high", label: t.over + " " + euro(high) + suffix, test: (w: Painting) => w[mode] > high },
-    ];
-  });
-  const sorts = [
-    { id: "", label: t.newest, order: () => 0 },
-    { id: "asc", label: t.ascending, order: (a: Painting, b: Painting) => a.buy - b.buy },
-    { id: "desc", label: t.descending, order: (a: Painting, b: Painting) => b.buy - a.buy },
-    { id: "name", label: t.artistSort, order: (a: Painting, b: Painting) => a.artist.localeCompare(b.artist) },
-  ];
-  return { sizes, prices, sorts };
-}
-
 type MenuOption = { id: string; label: string; detail?: string };
-
-function ResponsiveLabel({ wide, short }: { wide: string; short: string }) {
-  return <><span className="wide">{wide}</span><span className="short">{short}</span></>;
-}
 
 function Dropdown({ field, options, selected, onChange, count }: {
   field: "artist" | "size" | "price" | "sort" | "availability";
@@ -48,7 +20,6 @@ function Dropdown({ field, options, selected, onChange, count }: {
 }) {
   const { t } = useLanguage();
   const title = t[field];
-  const short = field === "artist" ? t.shortArtist : field === "size" ? t.shortSize : title;
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -86,15 +57,15 @@ function Dropdown({ field, options, selected, onChange, count }: {
     <div ref={container} className={`dropdown filter-${field}`}>
       <button
         ref={trigger}
-        type="button" className={sorting ? "sort" : availability ? "pill all solid" : `pill filter ${selected ? "selected" : ""}`}
+        type="button" className={sorting ? "sort" : availability ? "all" : `filter ${selected ? "selected" : ""}`}
         aria-expanded={open} aria-label={availability ? title + ", " + (selected || t.allWorks) : selected ? title + ", " + selected : title}
         onClick={() => setOpen(!open)}
       >
         {sorting && <ArrowDownUp className="mobile-sort" size={18} />}
         {availability ? <>
-          <ResponsiveLabel wide={selected || t.allWorks} short={selected ? "Status" : t.shortAll} />
-          <span className="count">({count})</span>
-        </> : sorting ? <span>{selected}</span> : <ResponsiveLabel wide={title} short={short} />}
+          {selected || <><span className="wide">{t.allWorks}</span><span className="short">{t.shortAll}</span></>}
+          <span className="count">{count}</span>
+        </> : sorting ? <span>{selected}</span> : <><span className="wide">{title}</span><span className="short">{field === "artist" ? t.shortArtist : field === "size" ? t.shortSize : title}</span></>}
         <ChevronDown size={16} />
       </button>
       {open && (
@@ -119,11 +90,14 @@ function Dropdown({ field, options, selected, onChange, count }: {
 }
 
 function Card({ work, query, priority }: { work: Painting; query: string; priority: boolean }) {
-  const { t, priceOf } = useLanguage();
+  const { t, priceOf, language } = useLanguage();
   return (
     <article className="work-card">
       <Link href={`/work/${work.slug}${query}`}>
-        <Artwork work={work} preview priority={priority} />
+        <div className="work-image">
+          <Artwork photo={work.photos[0]} alt={language === "nl" ? work.nl.alt : work.alt} preview priority={priority} />
+          <span className="work-arrow"><ArrowUpRight size={22} /></span>
+        </div>
         <div className="caption">
           <div className="work-name">
             <Availability status={work.status} />
@@ -142,28 +116,11 @@ function Card({ work, query, priority }: { work: Painting; query: string; priori
 
 export function Collection() {
   const { t } = useLanguage();
-  const { sizes, prices, sorts } = useFilters();
+  const { works } = useSiteData();
   const { open } = useGallery();
-  const search = useSearchParams();
-  const availability = statuses.map((id) => ({
-    id, label: t[id], detail: String(works.filter((work) => work.status === id).length),
-  }));
-  const status = availability.find((entry) => entry.id === search.get("status"));
-  const artists = [...new Set(works.map((work) => work.artist))].sort().map((label) => ({ id: label, label }));
-  const artist = artists.find((entry) => entry.id === search.get("artist"))?.label;
-  const size = sizes.find((entry) => entry.id === search.get("size"));
-  const price = prices.find((entry) => entry.id === search.get("price"));
-  const sorting = sorts.find((entry) => entry.id === search.get("sort")) || sorts[0];
-  const list = search.get("view") === "list";
-  const active = { status: status?.label, artist, size: size?.label, price: price?.label };
-  const filtered = status || artist || price || size;
-
-  const result = works.filter((work) =>
-    (!status || work.status === status.id) &&
-    (!artist || work.artist === artist) &&
-    (!size || size.test(Math.max(work.width, work.height))) &&
-    (!price || (work.status === "available" && price.test(work)))
-  ).sort(sorting.order);
+  const { search, query, sizes, prices, sorts, availability, status, artists, artist,
+    size, price, sorting, list, active, filtered, result } = useCatalogue();
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   function change(params: Record<string, string>) {
     const next = new URLSearchParams(search);
@@ -174,20 +131,30 @@ export function Collection() {
     window.history.replaceState(null, "", window.location.pathname + (next.size ? "?" + next : ""));
   }
   const reset = () => change({ status: "", artist: "", price: "", size: "" });
-  const query = search.size ? "?" + search : "";
 
   return (
     <main className="wrap collection">
       <div className="intro">
-        <h1 className="display">{t.title}<Star /></h1>
-        <p>{t.intro}<br />{t.framed}<br /><span>{t.buyRent}<Brush /></span>.</p>
+        <div className="masthead">
+          <h1 className={t.title.length > 15 ? "display long-title" : "display"}>{t.title}<Star /></h1>
+        </div>
+        <div className="statement">
+          <p>{t.intro} {t.framed}</p>
+          <button type="button" onClick={() => open("guide")}>
+            <span>{t.buyRent}<Brush /></span><ArrowUpRight size={18} />
+          </button>
+        </div>
       </div>
       {works.length > 0 && (
         <>
           <div className="toolbar">
-            <div className="filters">
-              <Dropdown field="availability" options={availability} selected={status?.label}
+            <Dropdown field="availability" options={availability} selected={status?.label}
                 count={result.length} onChange={(v) => change({ status: v, ...(v && v !== "available" && { price: "" }) })} />
+            <button type="button" className="toggle-filters" aria-expanded={filtersOpen}
+              aria-controls="filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+              <SlidersHorizontal size={17} />{t.filters}
+            </button>
+            <div className="filters" id="filters">
               <Dropdown field="artist" options={artists} selected={artist} onChange={(v) => change({ artist: v })} />
               <Dropdown field="size" options={sizes} selected={size?.label} onChange={(v) => change({ size: v })} />
               <Dropdown field="price" options={prices} selected={price?.label}
@@ -196,12 +163,12 @@ export function Collection() {
             <div className="view-options">
               <Dropdown field="sort" options={sorts} selected={sorting.label} onChange={(v) => change({ sort: v })} />
               <div className="layouts">
-                <button aria-pressed={!list} aria-label={t.grid} onClick={() => change({ view: "" })}>
+                <button aria-pressed={!list} aria-label={t.grid} title={t.grid} onClick={() => change({ view: "" })}>
                   <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path d="M1 1h7.8v7.8H1zM11.2 1H19v7.8h-7.8zM1 11.2h7.8V19H1zM11.2 11.2H19V19h-7.8z" />
                   </svg>
                 </button>
-                <button aria-pressed={list} aria-label={t.list} onClick={() => change({ view: "list" })}><List size={23} strokeWidth={2} /></button>
+                <button aria-pressed={list} aria-label={t.list} title={t.list} onClick={() => change({ view: "list" })}><List size={23} strokeWidth={2} /></button>
               </div>
             </div>
           </div>

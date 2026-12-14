@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/anton/latin-400.css";
 import "./globals.css";
+import { getCopy } from "@/lib/content";
 import { getLanguage } from "@/lib/language-server";
-import { copy } from "@/lib/i18n";
 import { LanguageProvider } from "./components/language";
-import { Shell } from "./components/shell";
 
 export async function generateMetadata(): Promise<Metadata> {
   const language = await getLanguage();
-  const t = copy[language];
+  const t = (await getCopy())[language];
   return {
     title: { default: "ART33 Gallery — " + t.title, template: "%s — ART33 Gallery" },
     description: t.meta,
@@ -18,12 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const language = await getLanguage();
+  const texts = await getCopy();
   return (
     <html lang={language}>
       <body>
-        <LanguageProvider initial={language}>
-          <Shell>{children}</Shell>
-        </LanguageProvider>
+        <LanguageProvider initial={language} texts={texts}>{children}</LanguageProvider>
       </body>
     </html>
   );

@@ -2,8 +2,9 @@
 
 import { Pencil } from "lucide-react";
 import { useState } from "react";
-import { rentalTiers, type RentalQuote, validDuration } from "@/lib/rental";
+import { type RentalQuote, validDuration } from "@/lib/rental";
 import { useLanguage } from "./language";
+import { useSiteData } from "./catalogue";
 
 export function RentalSummary({ quote }: { quote: RentalQuote }) {
   const { t, priceOf } = useLanguage();
@@ -24,9 +25,10 @@ export function RentalSummary({ quote }: { quote: RentalQuote }) {
 
 export function RentalPicker({ quote, onChange }: { quote: RentalQuote; onChange: (months: number) => void }) {
   const { t } = useLanguage();
+  const tiers = [...useSiteData().tiers].sort((a, b) => a.months - b.months);
   const { months } = quote;
   const [editing, setEditing] = useState<string | null>(null);
-  const preset = rentalTiers.some((tier) => tier.months === months);
+  const preset = tiers.some((tier) => tier.months === months);
   return (
     <div className="rental-picker">
       <div className="rental-heading">
@@ -54,7 +56,7 @@ export function RentalPicker({ quote, onChange }: { quote: RentalQuote; onChange
         )}
       </div>
       <div className="rental-tiers" role="group" aria-label={t.tiers}>
-        {rentalTiers.map((tier) => (
+        {tiers.map((tier) => (
           <button type="button" key={tier.months}
             aria-pressed={tier.months === months} onClick={() => onChange(tier.months)}>
             <span className="long-duration">{tier.months} {tier.months === 1 ? t.month : t.months}</span>

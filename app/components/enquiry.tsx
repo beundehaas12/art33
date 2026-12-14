@@ -5,10 +5,12 @@ import { ArrowUpRight, LoaderCircle } from "lucide-react";
 import { useLanguage } from "./language";
 import type { Painting } from "@/lib/collection";
 import { rentalQuote } from "@/lib/rental";
+import { useSiteData } from "./catalogue";
 import { validPhone } from "@/lib/contact";
 import { StartDateField } from "./start-date";
 import { RentalSummary } from "./rental";
 import { Dialog } from "./dialog";
+import { Artwork } from "./artwork";
 import { Star } from "./marks";
 
 export type EnquirySelection =
@@ -18,9 +20,10 @@ export type EnquirySelection =
 
 export function Enquiry({ close, work, choice, months }: EnquirySelection & { close: () => void }) {
   const { t, language, priceOf } = useLanguage();
+  const { tiers, pricing } = useSiteData();
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
-  const quote = choice === "rent" ? rentalQuote(work.rent, months) : undefined;
+  const quote = choice === "rent" ? rentalQuote(work.rent, months, tiers, pricing) : undefined;
   const heading = choice === "rent" ? t.rentForm : choice === "buy" ? t.buyForm :
     work?.status === "rented" ? t.rentedForm : work?.status === "sold" ? t.soldForm : t.contact;
   const placeholder = choice === "rent" ? t.dates : work?.status === "rented" ? t.availabilityMessage :
@@ -63,7 +66,7 @@ export function Enquiry({ close, work, choice, months }: EnquirySelection & { cl
             <h2 className="display">{heading}</h2>
             {work && (
               <div className="summary">
-                <img alt="" src={`/images/${work.slug}-preview.webp`} />
+                <Artwork alt="" photo={work.photos[0]} preview />
                 <div><strong>{work.title}</strong><p>{work.artist}</p></div>
                 {choice === "buy" && <strong>{priceOf(work.buy)}</strong>}
                 {!choice && <strong>{t[work.status]}</strong>}
