@@ -1,0 +1,114 @@
+"use client";
+
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ArrowUpRight, Menu, Plus } from "lucide-react";
+import { LanguageSwitch, useLanguage } from "./language";
+import { Brush, Star } from "./marks";
+import { Dialog } from "./dialog";
+import { Enquiry, type EnquirySelection } from "./enquiry";
+
+type Panel = "about" | "guide" | "menu" | EnquirySelection;
+type Gallery = {
+  open: (panel: Panel) => void;
+};
+
+const GalleryContext = createContext<Gallery | null>(null);
+export function useGallery() {
+  const state = useContext(GalleryContext);
+  if (!state) throw new Error("Missing gallery context");
+  return state;
+}
+
+function Brand({ onClick }: { onClick?: () => void }) {
+  return (
+    <Link href="/" onClick={onClick} className="brand" aria-label="ART33">
+      <img src="/images/art33.webp" alt="ART33" width="550" height="220" />
+    </Link>
+  );
+}
+
+function Information({ about, close }: { about: boolean; close: () => void }) {
+  const { open } = useGallery();
+  const { t } = useLanguage();
+  return (
+    <Dialog label={about ? t.aboutTitle : t.guide} onClose={close} className="info">
+      {about && <img className="workshop" src="/images/framing.webp" alt={t.workshop} />}
+      <div className="dialog-body">
+        <h2 className="display">{about ? t.aboutTitle : t.guide} <Star /></h2>
+        {about ? (
+          <div className="story">
+            {t.story.map((text) => <p key={text}>{text}</p>)}
+          </div>
+        ) : (
+          <div className="questions">
+            {t.questions.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question} <Plus size={19} /></summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        )}
+        <button className="pill solid" onClick={() => open({})}>{t.contact} <ArrowUpRight size={18} /></button>
+      </div>
+    </Dialog>
+  );
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
+  const pathname = usePathname();
+  const [panel, setPanel] = useState<Panel | null>(null);
+
+  useEffect(() => { setPanel(null); }, [pathname]);
+
+  const close = () => setPanel(null);
+  const navigation = (
+    <>
+      <Link href="/" className="nav-collection" onClick={close} aria-current={pathname === "/" ? "page" : undefined}>
+        {t.collection}<Brush />
+      </Link>
+      <button onClick={() => setPanel("guide")}>{t.guide}</button>
+      <button onClick={() => setPanel("about")}>{t.about}</button>
+    </>
+  );
+  const contact = <button className="pill solid contact" onClick={() => setPanel({})}>{t.contact} <ArrowUpRight size={18} /></button>;
+
+  return (
+    <GalleryContext.Provider value={{ open: setPanel }}>
+      <header className="site-header">
+        <div className="wrap header-inner">
+          <Brand />
+          <nav aria-label={t.main}>{navigation}</nav>
+          <div className="header-actions">
+            <LanguageSwitch />
+            {contact}
+            <button className="menu-button" aria-label={t.openMenu} onClick={() => setPanel("menu")}><Menu size={26} /></button>
+          </div>
+        </div>
+      </header>
+      {children}
+      <footer className="site-footer">
+        <div className="wrap footer-inner">
+          <Brand />
+          <nav aria-label={t.footer}>{navigation}</nav>
+          {contact}
+        </div>
+      </footer>
+
+      {panel === "menu" && (
+        <Dialog label="Menu" className="mobile-menu" onClose={close}>
+          <div className="dialog-body">
+            <Brand onClick={close} />
+            <nav aria-label={t.main}>{navigation}</nav>
+            {contact}
+          </div>
+        </Dialog>
+      )}
+      {(panel === "guide" || panel === "about") && <Information about={panel === "about"} close={close} />}
+      {panel && typeof panel === "object" && <Enquiry {...panel} close={close} />}
+    </GalleryContext.Provider>
+  );
+}
