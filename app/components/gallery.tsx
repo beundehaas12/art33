@@ -17,6 +17,7 @@ export function Gallery({ work }: { work: Painting }) {
   const [zoom, setZoom] = useState(false);
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
+  const thumbnails = useRef<HTMLDivElement>(null);
   const active = Math.min(index, total - 1);
   const slide = photos[active];
   const info = language === "nl" ? work.nl : work;
@@ -35,6 +36,16 @@ export function Gallery({ work }: { work: Painting }) {
     setZoom(false);
     setIndex(i => (i + direction + total) % total);
   }
+
+  // Follow swipes and arrow keys within the filmstrip without scrolling the page.
+  useEffect(() => {
+    const strip = thumbnails.current;
+    if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+    const selected = strip.children[active].getBoundingClientRect();
+    const bounds = strip.getBoundingClientRect();
+    if (selected.left < bounds.left + 4) strip.scrollLeft += selected.left - bounds.left - 4;
+    if (selected.right > bounds.right - 4) strip.scrollLeft += selected.right - bounds.right + 4;
+  }, [active]);
 
   useEffect(() => {
     if (total < 2) return;
@@ -101,11 +112,12 @@ export function Gallery({ work }: { work: Painting }) {
       <section className="gallery" aria-label={t.gallery}>
         {stage(false)}
         {total > 1 && <div className="viewer-bar">
-          <div className="thumbnails">
+          <div className="thumbnails" ref={thumbnails}>
             {photos.map((photo, i) => (
               <div className="photo-thumb" key={i}>
                 <button type="button" aria-label={label(photo,i)} title={label(photo,i)} aria-pressed={i === active} onClick={() => setIndex(i)}>
                   <Artwork photo={photo} alt="" preview />
+                  <span className="thumb-label">{label(photo,i)}</span>
                 </button>
               </div>
             ))}
@@ -114,7 +126,6 @@ export function Gallery({ work }: { work: Painting }) {
             <strong>{label(slide,active)}</strong><span>{active + 1} / {total}</span>
           </div>
         </div>}
-        {work.sample && <p className="sample-note">{t.samplePhoto}</p>}
       </section>
       {expanded && <Dialog label={work.title} className="lightbox" onClose={() => { setExpanded(false); setZoom(false); }}>
         {stage(true)}

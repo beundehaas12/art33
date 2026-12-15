@@ -19,7 +19,6 @@
 .sample-corner .sample-stage { transform: scale(2.95); transform-origin: 12% 9%; }
 .sample-texture > img { object-fit: cover; transform: scale(2); }
 .work-card .sample-shadow { transition: transform .42s ease; }
-.sample-note { font-size: 13px; color: var(--muted); margin-top: 12px; }
 
 /* Navigation and the two independent content columns */
 .work-nav, .work-nav > div { display: flex; align-items: center; }
@@ -50,6 +49,7 @@
 .thumbnails { display: flex; flex: 1; flex-wrap: wrap; min-width: 0; gap: 12px; padding: 5px; }
 .photo-thumb { flex: 0 0 min(72px, calc((100% - 36px) / 4)); min-width: 0; }
 .photo-thumb button { display: block; width: 100%; }
+.thumb-label { display: none; }
 .thumbnails button[aria-pressed=true] { outline: 1.5px solid var(--ink); outline-offset: 0; }
 
 /* Details */
@@ -97,11 +97,22 @@
   .expand span { bottom: 10px; right: 10px; }
 }
 @media (max-width: 780px) {
-  .work-page .work-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  /* Let the photo use the whole row. Keep the surrounding controls and text
+     on the site's normal alignment, without viewport widths or scroll locks. */
+  .work-page.column { padding-inline: 0; }
+  .work-page :is(.work-nav, .work-info) { margin-inline: var(--gutter); }
+  .work-page .work-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .work-info h1 { font-size: clamp(44px, 11vw, 66px); margin-block: 8px 10px; }
-  .work-nav { padding-block: 10px; }
+  .work-nav { padding-block: 4px; }
   .work-nav > div { gap: 0; font-size: 13px; }
-  .viewer-bar { margin-top: 9px; }
+  .work-nav .back { min-height: 40px; }
+  .viewer-bar { display: block; margin-top: 0; }
+  .viewer-bar .view-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .thumbnails { display: none; }
+  /* Trim the empty wall around the demo frames only. Real photographs
+     retain their full natural proportions. */
+  .gallery .stage .artwork:not(.sample-corner) > .sample-stage { aspect-ratio: 1 / .94; display: grid; align-items: center; }
+  .gallery .stage .sample-shadow { min-height: 0; }
   .work-info fieldset { gap: 12px; }
   .artist { font-size: 18px; }
   .framing-intro { font-size: 14px; margin-bottom: 18px; }
@@ -112,7 +123,6 @@
   .work-info dl div { font-size: 14px; }
 }
 @media (max-width: 355px) {
-  .viewer-bar .view-name strong { display: none; }
   .work-nav .back { font-size: 13px; gap: 5px; }
   .choice { padding: 10px; }
 }

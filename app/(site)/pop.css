@@ -174,8 +174,11 @@ html:has([data-design=pop]) {
     .craft > div { padding: 24px; }
     .craft button { font-size: 14px; white-space: normal; }
     .work-info { padding: 18px; }
-    .gallery .view-window, .thumbnails .artwork { border-radius: 8px; }
+    .thumbnails .artwork { border-radius: 8px; }
   }
+}
+@media (max-width: 780px) {
+  [data-design=pop] .gallery .view-window { border-inline: 0; border-radius: 0; }
 }
 @media (max-width: 390px) {
   [data-design=pop] .choice strong { font-size: 18px; }

@@ -126,7 +126,6 @@ html:has([data-design=nocturne]) {
     .viewer-bar { grid-area: 1/1; display: block; margin: 0; }
     .viewer-bar .thumbnails { padding: 2px; display: grid; grid-template-columns: 1fr; gap: 14px; }
     .view-name { text-align: left; font-size: 13px; margin-top: 14px; overflow-wrap: anywhere; }
-    .sample-note { grid-column: 2; margin-top: 0; }
   }
 }
 @media (max-width: 950px) {
