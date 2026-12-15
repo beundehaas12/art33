@@ -53,11 +53,16 @@
     grid-area: 1/2/3/3;
     align-self: stretch;
     overflow: clip;
+    background: #e7e5df;
+  }
+  .cover-link {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
     display: flex;
     align-items: end;
     justify-content: end;
     padding: 14% 4% 3.5% 22%;
-    background: #e7e5df;
   }
   .cover-art img {
     position: absolute;
@@ -285,6 +290,7 @@
       transform-origin: bottom left;
       transform: rotate(-90deg);
     }
+    .cover-link { padding: 0; }
     .cover-credit { font-size: 13px; margin: 15px var(--gutter) 8%; }
     .statement p { max-width: 43ch; }
   }

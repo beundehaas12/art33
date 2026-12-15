@@ -98,7 +98,7 @@ export function Collection() {
   const { search, query, sizes, prices, sorts, availability, status, artists, artist,
     size, price, sorting, list, active, filtered, result } = useCatalogue();
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const cover = result.find(work => work.status === "available") ?? result[0];
+  const covers = result.filter(work => work.photos.length > 0);
 
   function change(params: Record<string, string>) {
     const next = new URLSearchParams(search);
@@ -123,7 +123,7 @@ export function Collection() {
               <span>{t.buyRent}</span><ArrowUpRight size={18} />
             </button>
           </div>
-          {cover && <CoverArt work={cover} query={query} />}
+          {covers.length > 0 && <CoverArt works={covers} query={query} />}
         </div>
       </div>
       <div className="column collection-body">
