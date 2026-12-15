@@ -1,15 +1,12 @@
-/* The area past the page uses the body background colour. The page covers it.
-   On a phone the header stays put, so the top edge keeps the page colour. */
-html:has(.site-footer),
-body:has(.site-footer) { background-color: var(--ink); }
-[data-design] { background: var(--paper); }
+/* The canvas exposed by elastic scrolling matches each end of the document.
+   The page itself keeps its paper colour, even when it is very short. */
+html:has(.site-footer) {
+  background: var(--ink) linear-gradient(var(--paper) 50%, var(--ink) 50%) no-repeat;
+}
+body:has(.site-footer) { background: var(--paper); }
 
 /* Each band takes its height from the controls and text in it. */
-.site-header {
-  border-bottom: 1px solid var(--line);
-  padding-top: env(safe-area-inset-top);
-  background: var(--paper);
-}
+.site-header { border-bottom: 1px solid var(--line); }
 .bar {
   display: flex;
   align-items: center;
@@ -64,7 +61,6 @@ body:has(.site-footer) { background-color: var(--ink); }
   .menu-button { display: block; }
 }
 @media (max-width: 780px) {
-  .site-header { position: sticky; top: 0; z-index: 5; }
   .languages { gap: 2px; }
   .site-footer { margin-top: 55px; }
   .site-footer .bar { padding-block: 32px; }

@@ -1,16 +1,10 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/anton/latin-400.css";
 import "./globals.css";
 import { getCopy } from "@/lib/content";
 import { getLanguage } from "@/lib/language-server";
 import { LanguageProvider } from "./components/language";
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-};
 
 export async function generateMetadata(): Promise<Metadata> {
   const language = await getLanguage();
