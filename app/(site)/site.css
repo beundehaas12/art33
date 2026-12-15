@@ -10,7 +10,7 @@ body:has(.site-footer) {
 @supports (animation-timeline: scroll()) {
   body:has(.site-footer) {
     animation-name: page-edge;
-    animation-timing-function: linear;
+    animation-timing-function: step-end;
     animation-fill-mode: both;
     animation-timeline: scroll(root);
   }
@@ -19,14 +19,14 @@ body:has(.site-footer) {
   @supports (animation-timeline: scroll()) {
     body:has(.site-footer) {
       animation-name: page-edge !important;
-      animation-timing-function: linear !important;
+      animation-timing-function: step-end !important;
       animation-fill-mode: both !important;
       animation-timeline: scroll(root) !important;
     }
   }
 }
 @keyframes page-edge {
-  0%, 99% { background-color: var(--above-page); }
+  0% { background-color: var(--above-page); }
   100% { background-color: var(--below-page); }
 }
 [data-design] { background: var(--paper); }
