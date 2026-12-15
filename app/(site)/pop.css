@@ -7,7 +7,10 @@ html:has([data-design=pop]) {
   --red: #172fbc;
   --lemon: #ffe854;
   --pink: #ffacda;
-  background: var(--ink) linear-gradient(var(--lemon) 50%, var(--ink) 50%) no-repeat;
+}
+body:has([data-design=pop]) {
+  --above-page: var(--lemon);
+  --below-page: var(--ink);
 }
 [data-design=pop] {
   --display: "Dela Gothic One", "Outfit Variable", sans-serif;

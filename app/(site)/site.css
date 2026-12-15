@@ -1,19 +1,35 @@
-/* The top of the screen stays paper. A footer-coloured layer sits behind the
-   page and only shows in the strip Safari leaves under the document. */
-html:has(.site-footer) { background: var(--paper); }
-body:has(.site-footer) { background: var(--paper); }
-body:has(.site-footer)::after {
-  content: "";
-  position: fixed;
-  z-index: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 128px;
-  background: var(--ink);
-  pointer-events: none;
+/* The strip under the document is not part of the page. Safari paints it with
+   the body background-colour, and that one colour is also used above the page.
+   It stays the page colour until the scroll is at the footer. */
+html:has(.site-footer) { background-color: transparent; }
+body:has(.site-footer) {
+  --above-page: var(--paper);
+  --below-page: var(--ink);
+  background-color: var(--above-page);
 }
-[data-design] { position: relative; z-index: 1; background: var(--paper); }
+@supports (animation-timeline: scroll()) {
+  body:has(.site-footer) {
+    animation-name: page-edge;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @supports (animation-timeline: scroll()) {
+    body:has(.site-footer) {
+      animation-name: page-edge !important;
+      animation-timing-function: linear !important;
+      animation-fill-mode: both !important;
+      animation-timeline: scroll(root) !important;
+    }
+  }
+}
+@keyframes page-edge {
+  0%, 99% { background-color: var(--above-page); }
+  100% { background-color: var(--below-page); }
+}
+[data-design] { background: var(--paper); }
 
 /* Each band takes its height from the controls and text in it. */
 .site-header { border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
