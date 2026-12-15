@@ -1,10 +1,14 @@
-/* Safari keeps a blank strip below the document, the height of the home indicator.
-   That strip uses the body colour, so the body matches the footer and the page
-   surface on top of it stays paper. */
-html:has(.site-footer) {
-  background: var(--ink) linear-gradient(var(--paper) 50%, var(--ink) 50%) no-repeat;
+/* Safari paints the areas outside the page with the body background.
+   The top stays paper. Only the bottom edge uses the footer colour. */
+html:has(.site-footer),
+body:has(.site-footer) {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--ink), var(--ink));
+  background-repeat: no-repeat;
+  background-size: 100% 160px;
+  background-position: bottom;
+  background-attachment: fixed;
 }
-body:has(.site-footer) { background: var(--ink); }
 [data-design] { background: var(--paper); }
 
 /* Each band takes its height from the controls and text in it. */
