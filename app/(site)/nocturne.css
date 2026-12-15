@@ -8,11 +8,7 @@ html:has([data-design=nocturne]) {
   background: #101113;
   color-scheme: dark;
 }
-body:has([data-design=nocturne]) {
-  --above-page: #101113;
-  --below-page: #101113;
-  background-color: #101113;
-}
+body:has([data-design=nocturne]) { background-color: #101113; }
 [data-design=nocturne] {
   --accent: var(--red);
   --display: "Space Grotesk Variable", sans-serif;
