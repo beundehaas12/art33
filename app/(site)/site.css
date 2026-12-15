@@ -1,15 +1,19 @@
-/* Safari paints the areas outside the page with the body background.
-   The top stays paper. Only the bottom edge uses the footer colour. */
-html:has(.site-footer),
-body:has(.site-footer) {
-  background-color: var(--paper);
-  background-image: linear-gradient(var(--ink), var(--ink));
-  background-repeat: no-repeat;
-  background-size: 100% 160px;
-  background-position: bottom;
-  background-attachment: fixed;
+/* The top of the screen stays paper. A footer-coloured layer sits behind the
+   page and only shows in the strip Safari leaves under the document. */
+html:has(.site-footer) { background: var(--paper); }
+body:has(.site-footer) { background: var(--paper); }
+body:has(.site-footer)::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 128px;
+  background: var(--ink);
+  pointer-events: none;
 }
-[data-design] { background: var(--paper); }
+[data-design] { position: relative; z-index: 1; background: var(--paper); }
 
 /* Each band takes its height from the controls and text in it. */
 .site-header { border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
