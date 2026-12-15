@@ -18,13 +18,7 @@ export function Dialog({ label, onClose, className = "", children }: Props) {
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      dialog.close();
-      document.body.style.overflow = previous;
-    };
+    return () => dialog.close();
   }, []);
 
   return (

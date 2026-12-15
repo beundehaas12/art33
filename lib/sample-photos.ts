@@ -6,8 +6,8 @@ function sample(title: string, artist: string, nl: [string, string], en: [string
   return { title, artist, nl: frame(nl), en: frame(en) };
 }
 
-// These are temporary illustrations for the original fictional collection only.
-// Uploading photography or adding frame details retires the example.
+// Temporary photographs for the original fictional collection only.
+// Uploading photography retires them. The frame wording is the work's own material and finish.
 const samples: Record<string, Sample> = {
   bodega: sample("Side by Side", "Cora Neves",
     ["Eikenhout", "Honingkleurig, met een rode binnenrand"],
@@ -38,10 +38,10 @@ const samples: Record<string, Sample> = {
     ["Lacquered wood", "Forest green with a yellow inner edge"]),
 };
 
-export function sampleFor(slug: string, title: string, artist: string, paths: string[], frame: Frame, detail: string) {
+export function sampleFor(slug: string, title: string, artist: string, paths: string[], _frame: Frame, detail: string) {
   const item = samples[slug];
   if (!item || item.title !== title || item.artist !== artist || paths.length !== 1 ||
-      !/^[a-f0-9-]+\/canvas\.webp$/.test(paths[0]) || detail || Object.values(frame).some(Boolean)) return;
+      !/^[a-f0-9-]+\/canvas\.webp$/.test(paths[0]) || detail) return;
   return item;
 }
 

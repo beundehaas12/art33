@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="420" viewBox="0 0 180 420" preserveAspectRatio="none">
+  <defs>
+    <filter id="fibres" x="-25%" y="-15%" width="150%" height="130%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".17 .23" numOctaves="4" seed="38" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="17" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <path id="tear" d="M-25-24H146L134 5 129 12 128 25 120 31 116 44 117 62 114 66 112 78 101 84 99 100 90 116 87 132 89 139 80 153 77 179 73 183 68 199 72 211 71 224 66 229 66 241 55 252 54 263 49 267 46 281 40 294 42 310 38 322 31 335 30 353 23 369 26 383 19 394 18 410 9 426 5 450H-25Z"/>
+  </defs>
+  <g filter="url(#fibres)">
+    <use href="#tear" fill="#efe9e1" opacity=".8" transform="translate(6 3)"/>
+    <use href="#tear" fill="#fff" transform="translate(3 0)"/>
+    <use href="#tear" fill="#faf9f6"/>
+  </g>
+</svg>

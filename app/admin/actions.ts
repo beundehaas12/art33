@@ -8,7 +8,7 @@ import { statuses, type Status } from "@/lib/collection";
 import { roundApplies, roundModes, type RoundApply, type RoundMode } from "@/lib/rental";
 import { copyPage, paragraphs } from "@/lib/copy";
 import { isDocumentSlug } from "@/lib/site";
-import { createServiceClient, createSessionClient } from "@/lib/supabase";
+import { createServiceClient, createSessionClient, supabaseUrl } from "@/lib/supabase";
 
 export async function requireOwner() {
   const session = await createSessionClient();
@@ -276,6 +276,28 @@ export async function saveDocument(_state: { error: string } | null, formData: F
   redirect(`/admin/pages/${slug}`);
 }
 
+const siteImagePaths: Record<string, string> = {
+  brandLogo: "site/logo.webp",
+  workshopPhoto: "site/workshop.webp",
+};
+
+async function storeSiteImage(file: File, key: string) {
+  const path = siteImagePaths[key];
+  if (!path) throw new Error("Unknown image.");
+  if (file.size > 10 * 1024 * 1024) throw new Error("Please choose an image up to 10 MB.");
+  let webp: Buffer;
+  try {
+    webp = await sharp(Buffer.from(await file.arrayBuffer())).autoOrient()
+      .resize(2000, 2000, { fit: "inside", withoutEnlargement: true }).webp({ quality: 85 }).toBuffer();
+  } catch {
+    throw new Error("Could not read " + file.name + ". Please choose a JPEG, PNG or WebP.");
+  }
+  const session = await createSessionClient();
+  const stored = await session.storage.from("artworks").upload(path, webp, { contentType: "image/webp", upsert: true });
+  if (stored.error) throw new Error("Could not upload the image. Please try again.");
+  return `${supabaseUrl()}/storage/v1/object/public/artworks/${path}?v=${Date.now()}`;
+}
+
 export async function saveCopy(_state: { error: string } | null, formData: FormData) {
   await requireOwner();
   const slug = field(formData, "slug");
@@ -283,6 +305,20 @@ export async function saveCopy(_state: { error: string } | null, formData: FormD
   if (!page || page.kind !== "copy") return problem("Unknown page.");
   const rows = [];
   for (const item of page.fields) {
+    if (item.image) {
+      const file = formData.get(`file:${item.key}`);
+      let value = field(formData, `image:${item.key}`);
+      if (file instanceof File && file.size > 0) {
+        try {
+          value = await storeSiteImage(file, item.key);
+        } catch (reason) {
+          return problem(reason instanceof Error ? reason.message : "Could not upload the image.");
+        }
+      }
+      if (!value) return problem(`Choose a ${item.label}.`);
+      rows.push({ key: item.key, locale: "nl", value }, { key: item.key, locale: "en", value });
+      continue;
+    }
     const nl = String(formData.get(`nl:${item.key}`) ?? "").trim();
     const en = String(formData.get(`en:${item.key}`) ?? "").trim();
     if (!nl || !en || (item.key === "story" && (!paragraphs(nl).length || !paragraphs(en).length))) {

@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const language = await getLanguage();
   const t = (await getCopy())[language];
   return {
-    title: { default: "ART33 Gallery — " + t.title, template: "%s — ART33 Gallery" },
+    title: { default: t.copyrightHolder + " — " + t.title, template: "%s — " + t.copyrightHolder },
     description: t.meta,
   };
 }

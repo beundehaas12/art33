@@ -18,7 +18,17 @@ export function CopyEditor({ slug, fields }: {
         <div className="copy-row head" aria-hidden="true">
           <span>Field</span><span>Nederlands</span><span>English</span>
         </div>
-        {fields.map(field => (
+        {fields.map(field => field.image ? (
+          <div className="copy-row image" key={field.key}>
+            <span className="label">{field.label}</span>
+            <label>
+              <span>{field.label}</span>
+              <img src={field.en} alt="" />
+              <input type="hidden" name={"image:" + field.key} value={field.en} />
+              <input type="file" name={"file:" + field.key} accept="image/jpeg,image/png,image/webp" />
+            </label>
+          </div>
+        ) : (
           <div className="copy-row" key={field.key}>
             <span className="label">{field.label}</span>
             {(["nl", "en"] as const).map(locale => {

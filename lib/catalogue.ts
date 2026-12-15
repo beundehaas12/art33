@@ -5,7 +5,7 @@ import type { Painting, Status } from "./collection";
 import type { RentalPricing, RentalTier, RoundApply, RoundMode } from "./rental";
 import { roundApplies, roundModes } from "./rental";
 import type { DocumentSlug, SiteData } from "./site";
-import { isDocumentSlug } from "./site";
+import { footerPages } from "./site";
 import { artworkUrl, createPublicClient } from "./supabase";
 
 type CatalogueRow = {
@@ -28,6 +28,8 @@ type CatalogueRow = {
   description_nl: string;
   canvas_path: string;
   preview_path: string;
+  width_px: number;
+  height_px: number;
   photos?: unknown;
 };
 
@@ -54,6 +56,8 @@ function painting(row: CatalogueRow): Painting {
   const demo = sampleFor(row.slug, row.title, row.artist, paths.map(photo => photo.canvas), en.frame, en.framePhoto);
   const photos: Photo[] = paths.map(({ canvas, preview }, index) => ({
     image: artworkUrl(canvas), preview: artworkUrl(preview),
+    // Reserve the cover's natural space before its image finishes loading.
+    ...(canvas === row.canvas_path && { width: row.width_px, height: row.height_px }),
     kind: canvas === en.framePhoto ? "detail" : index === 0 ? "cover" : "photo",
   }));
   return {
@@ -70,10 +74,10 @@ function painting(row: CatalogueRow): Painting {
     rent: row.rent_monthly_cents / 100,
     alt: row.alt_en,
     description: en.description,
-    frame: demo?.en ?? en.frame,
+    frame: en.frame,
     photos: demo ? samplePhotos(row.slug, photos[0]) : photos,
     sample: !!demo,
-    nl: { origin: row.origin_nl, medium: row.medium_nl, alt: row.alt_nl, description: nl.description, frame: demo?.nl ?? nl.frame },
+    nl: { origin: row.origin_nl, medium: row.medium_nl, alt: row.alt_nl, description: nl.description, frame: nl.frame },
   };
 }
 
@@ -100,17 +104,16 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
     supabase.from("catalogue").select("*").order("sort_at", { ascending: false }),
     supabase.from("rental_tiers").select("min_months, discount_percent").order("min_months"),
     supabase.from("rental_pricing").select("round_to_cents, round_mode, round_apply").eq("id", 1).single(),
-    supabase.from("documents").select("slug"),
+    supabase.from("documents").select("slug,locale,title,published").eq("published", true),
   ]);
   if (catalogue.error || tiers.error || pricing.error || documents.error || !pricing.data || !tiers.data?.length) {
     throw new Error("The gallery data is unavailable");
   }
-  const legal = [...new Set(documents.data?.map((row) => row.slug) ?? [])].filter(isDocumentSlug);
   return {
     works: ((catalogue.data ?? []) as CatalogueRow[]).map(painting),
     tiers: tiersOf(tiers.data),
     pricing: pricingOf(pricing.data),
-    legal,
+    legal: footerPages(documents.data ?? []),
   };
 });
 

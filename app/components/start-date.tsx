@@ -33,7 +33,7 @@ function Calendar({ selected, choose, close }: {
   const monthLabel = new Intl.DateTimeFormat(language === "nl" ? "nl-NL" : "en-GB", {
     timeZone: "UTC", month: "long", year: "numeric",
   }).format(first);
-  const week = language === "nl" ? ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"] : ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+  const week = t.weekdays;
 
   useEffect(() => {
     if (moveFocus.current) focusDay.current?.focus({ preventScroll: true });

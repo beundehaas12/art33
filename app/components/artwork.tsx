@@ -27,7 +27,10 @@ export function Artwork({ photo, alt, preview = false, priority = false }: Artwo
             </div>
           </div>
         </div>
-      ) : <img src={source} alt={alt} loading={loading} fetchPriority={fetchPriority} draggable={false} />}
+      ) : (
+        <img src={source} alt={alt} width={photo.width} height={photo.height}
+          loading={loading} fetchPriority={fetchPriority} draggable={false} />
+      )}
     </div>
   );
 }

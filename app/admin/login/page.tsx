@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Star } from "@/app/components/marks";
+import { getCopy } from "@/lib/content";
 import { signIn } from "../actions";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
+  const images = (await getCopy()).en;
   return (
     <main className="admin login" lang="en">
       <section>
-        <Link href="/" className="brand"><img src="/images/art33.webp" alt="ART33" width="550" height="220" /></Link>
+        <Link href="/" className="brand"><img src={images.brandLogo} alt={images.wordmark} width="550" height="220" /></Link>
         <form action={signIn}>
           <div className="eyebrow">Gallery admin</div>
           <h1 className="display">Sign in<Star /></h1>
@@ -20,7 +22,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </form>
         <Link href="/" className="back"><ArrowLeft size={17} /> Back to gallery</Link>
       </section>
-      <img className="studio" src="/images/framing.webp" alt="" />
+      <img className="studio" src={images.workshopPhoto} alt="" />
     </main>
   );
 }

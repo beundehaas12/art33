@@ -3,6 +3,8 @@ export const emptyFrame: Frame = { material: "", finish: "" };
 export type Photo = {
   image: string;
   preview: string;
+  width?: number;
+  height?: number;
   kind?: "cover" | "detail" | "canvas" | "texture" | "photo";
   // A cropped area of a sample photograph, never applied to a customer's upload.
   sampleFrame?: { asset: string; outer: string; opening?: string };

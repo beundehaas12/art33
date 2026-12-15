@@ -43,7 +43,7 @@ export default async function EditWorkPage({ params, searchParams }: { params: P
     sample: !!sampleFor(data.slug, data.title, artist, images.map(item => item.canvas_path), en.frame, en.framePhoto),
   };
   return (
-    <main className="work-page admin-work">
+    <main className="admin-work">
       <Link href="/admin" className="back"><ArrowLeft size={18} /> Works</Link>
       <h1 className="display">{work.title}</h1>
       <WorkForm key={data.updated_at} work={work} initialError={error} />

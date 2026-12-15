@@ -103,7 +103,7 @@ export function PhotoEditor({ photos, setPhotos, detail, setDetail, sample, disa
         <h2>Photography <small>{photos.length} / {photoLimit}</small></h2>
         {photos.length < photoLimit && <label className="add-photo">
           <ImagePlus size={18} /> Add photos
-          <input type="file" accept="image/*,.heic,.heif" multiple disabled={disabled}
+          <input className="sr-only" type="file" accept="image/*,.heic,.heif" multiple disabled={disabled}
             onChange={event => {
               add(Array.from(event.currentTarget.files ?? []));
               event.currentTarget.value = "";

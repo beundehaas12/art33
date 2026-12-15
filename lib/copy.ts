@@ -12,7 +12,7 @@ export type Copy = {
   [K in keyof Raw]: Raw[K] extends string ? string : Raw[K];
 };
 
-export type CopyField = { key: string; label: string; long?: boolean };
+export type CopyField = { key: string; label: string; long?: boolean; image?: boolean };
 export type CopyPage = { slug: string; label: string; kind: "copy" | "faq"; fields: CopyField[] };
 
 export const copyPages = pages as CopyPage[];

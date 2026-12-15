@@ -12,19 +12,21 @@ const links = [
   { href: "/admin/pricing", label: "Rental pricing", icon: Tags },
 ];
 
-export function AdminHeader({ signOut, newEnquiries = 0, latestEnquiryId }: {
+export function AdminHeader({ signOut, newEnquiries = 0, latestEnquiryId, logo = "/images/art33.webp", mark = "ART33" }: {
   signOut: () => Promise<void>;
   newEnquiries?: number;
   latestEnquiryId?: string | null;
+  logo?: string;
+  mark?: string;
 }) {
   const path = usePathname();
   return (
     <header className="dashboard-header" lang="en">
-      <div className="wrap">
+      <div className="column">
         <div className="admin-banner">
           <div className="admin-brand">
-            <Link href="/admin" className="brand" aria-label="ART33">
-              <img src="/images/art33.webp" alt="ART33" width="550" height="220" />
+            <Link href="/admin" className="brand">
+              <img src={logo} alt={mark} width="550" height="220" />
             </Link>
             <span className="eyebrow">Admin</span>
           </div>

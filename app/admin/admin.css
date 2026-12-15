@@ -1,5 +1,5 @@
 /* Studio navigation */
-.admin.wrap, .dashboard-header .wrap { max-width: 1330px; }
+.dashboard-header .column, .admin.column { --content-width: 88rem; }
 .dashboard-header { border-bottom: 1px solid var(--line); }
 .admin-banner, .admin-brand, .admin-banner a, .admin-tabs > div, .admin-tabs a, .admin-bar, .directory-tools, .actions, .save-bar {
   display: flex;
@@ -26,7 +26,8 @@
 .admin-tabs a span { position: relative; }
 .admin-tabs .brush { height: 7px; }
 .enquiry-badge { background: #c93415; font-size: 12px; font-weight: 700; min-width: 20px; padding: 1px 5px; text-align: center; color: white; margin-left: 6px; border-radius: 4px; }
-.admin { padding-block: clamp(28px,3.2vw,56px) 72px; }
+.admin { padding-block: 40px 72px; }
+.admin-tabs, .admin-bar, .directory-tools { flex-wrap: wrap; }
 .admin > .back, .admin main > .back { margin: -5px 0 22px; }
 .admin h1 { margin-bottom: 32px; font-size: clamp(48px,5.5vw,81px); letter-spacing: -.025em; overflow-wrap: anywhere; }
 .admin h1 .star { margin-left: .14em; }
@@ -66,7 +67,7 @@
 .admin .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; align-items: start; }
 .admin .span { grid-column: 1 / -1; }
 .admin .actions, .save-bar { gap: 10px; flex-wrap: wrap; }
-.admin .save-bar { position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--line); z-index: 3; margin-top: 8px; padding-block: 15px max(15px,env(safe-area-inset-bottom)); }
+.admin .save-bar { position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--line); z-index: 3; margin-top: 8px; padding-block: 15px; }
 .save-bar .solid { margin-left: auto; min-width: 152px; }
 .save-bar .error { flex: 1 1 150px; }
 .admin .delete { display: flex; align-items: center; gap: 7px; color: #ac2d16; font-size: 14px; font-weight: 600; min-height: 40px; }
@@ -76,7 +77,7 @@
 .directory-tools { gap: 14px; margin: 0 0 25px; }
 .directory-tools select { width: auto; min-width: 156px; }
 .directory-tools [role=status] { margin-left: auto; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted); }
-.admin-search { position: relative; width: min(390px,48%); }
+.admin-search { position: relative; width: 390px; max-width: 100%; }
 .admin-search > svg, .admin-search button { position: absolute; top: 50%; translate: 0 -50%; color: var(--muted); }
 .admin-search > svg { left: 13px; }
 .admin-search button { right: 0; padding: 12px; }
@@ -106,23 +107,21 @@
 .no-records button { margin-left: 10px; text-decoration: underline; }
 
 /* Artwork editor */
-.admin .work-page { max-width: none; }
 .admin-work .work-layout { grid-template-columns: minmax(0,1fr) minmax(0,1.04fr); gap: clamp(32px,5vw,88px); }
 .photo-editor { min-width: 0; display: grid; gap: 16px; }
 .photo-heading { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .photo-heading small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
 .photo-empty, .photo-editor .main-photo { width: 100%; aspect-ratio: 1; background: #e8e8e6; }
-.photo-editor .main-photo { object-fit: contain; max-height: 62dvh; }
+.photo-editor .main-photo { object-fit: contain; }
 .photo-empty { border: 1px dashed #bbb8ae; min-height: 180px; display: grid; align-content: center; justify-items: center; color: var(--muted); gap: 12px; text-align: center; padding: 18px; }
 .admin .add-photo { position: relative; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid #c3c0b9; border-radius: 5px; cursor: pointer; min-height: 44px; }
-.add-photo input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .add-photo:focus-within { outline: 2px solid var(--ink); }
 .photo-sort { display: grid; grid-template-columns: repeat(auto-fill,minmax(72px,1fr)); gap: 12px; }
 .photo-sort button { cursor: grab; background: #e8e8e6; position: relative; aspect-ratio: 1; }
 .photo-sort button:active { cursor: grabbing; }
-.photo-sort button[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 3px; }
-.photo-sort button.drop-target { outline: 2px dashed var(--red); outline-offset: 3px; }
-.photo-sort img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.photo-sort button[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 0; }
+.photo-sort button.drop-target { outline: 2px dashed var(--red); outline-offset: 0; }
+.photo-sort img { width: 100%; aspect-ratio: 1; object-fit: contain; }
 .photo-sort span, .photo-sort svg { position: absolute; background: #121210e8; color: white; }
 .photo-sort span { bottom: 0; left: 0; font-size: 11px; font-weight: 600; padding: 3px 6px; }
 .photo-sort svg { top: 0; right: 0; padding: 3px; width: 21px; height: 21px; }
@@ -134,9 +133,6 @@
 .photo-actions button:not(:disabled):hover { border-color: currentColor; }
 .sample-warning { border-left: 3px solid var(--red); padding-left: 12px; font-size: 14px; }
 .admin .work-form h3 { margin: 4px 0 -7px; font-size: 18px; }
-@media (min-width: 911px) and (min-height: 960px) {
-  .photo-editor { position: sticky; top: 22px; }
-}
 @media (max-width: 460px) {
   .photo-actions { gap: 5px; }
   .photo-actions button { padding-inline: 8px; font-size: 13px; }
@@ -145,10 +141,13 @@
 
 /* Settings and bilingual content */
 .page-groups, .settings { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: clamp(42px, 7vw, 110px); }
-.page-groups section > p { margin: 10px 0 22px; min-height: 3em; }
+.page-groups section > p { margin: 10px 0 22px; }
 .page-groups section a { display: flex; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding-block: 18px; font-size: 19px; font-weight: 650; }
 .page-groups small { margin-left: auto; font-size: 14px; color: var(--muted); font-weight: 480; }
 .copy-row { display: grid; grid-template-columns: minmax(145px,18%) 1fr 1fr; gap: 20px; border-top: 1px solid var(--line); padding: 15px 0; }
+.copy-row.image { grid-template-columns: minmax(145px, 18%) 1fr; }
+.copy-row.image img { display: block; width: 220px; height: auto; }
+.copy-row.image input[type="file"] { display: block; margin-top: 10px; }
 .copy-row.head { position: sticky; top: 0; background: var(--paper); z-index: 2; }
 .copy-row .label { font-weight: 600; padding-top: 10px; }
 .copy-row label > span { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
@@ -158,7 +157,6 @@
 .tier-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 38px; gap: 12px; align-items: end; }
 .remove-tier { height: 45px; display: grid; place-items: center; }
 .price-preview, .enquiry-details .stack { padding: clamp(22px,3.1vw,48px); background: #efede7; }
-.price-preview { position: sticky; top: 32px; }
 .price-preview > p { margin-top: 9px; }
 .price-preview .pair { margin: 22px 0; }
 .price-preview [aria-live] { padding-top: 20px; border-top: 1px solid #cecbc2; }
@@ -171,9 +169,9 @@
 .enquiry-details .stack p:first-child { color: var(--muted); }
 
 /* Sign in */
-.admin.login { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; padding: 0; }
+.admin.login { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: var(--content-width); margin-inline: auto; padding: 0; }
 .login section { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(30px,5vw,85px); gap: 54px; }
-.login .studio { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
+.login .studio { width: 100%; align-self: stretch; object-fit: cover; }
 .login form { width: 100%; max-width: 420px; margin: auto; }
 .login h1 { margin-bottom: 12px; font-size: clamp(64px,6.1vw,98px); }
 .login .solid { width: 100%; min-height: 50px; margin-top: 6px; justify-content: space-between; }
@@ -186,9 +184,7 @@
 }
 @media (max-width: 910px) {
   .settings, .page-groups, .admin-work .work-layout { grid-template-columns: minmax(0,1fr); gap: 38px; }
-  .price-preview { position: static; }
-  .admin-work .photo-editor { width: min(100%,520px); margin-inline: auto; }
-  .page-groups section > p { min-height: auto; }
+  .admin-work .photo-editor { width: 100%; max-width: 520px; margin-inline: auto; }
   .directory-row { gap: 10px; }
 }
 @media (max-width: 740px) {

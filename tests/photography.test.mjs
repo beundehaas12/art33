@@ -56,15 +56,15 @@ test("all nine sample covers and close-ups have both image sizes and retain the 
   }
 });
 
-test("new photography and frame data replace sample images even with the same title", () => {
+test("new photography replaces sample images even with the same title", () => {
   const original = "abc123/canvas.webp";
   const uploaded = "abc123/abc456/canvas.webp";
   const demo = (paths, frame = emptyFrame, closeUp = "") =>
     sampleFor("static", "Pink Noise", "Léa Moreau", paths, frame, closeUp);
   assert.ok(demo([original]));
+  assert.ok(demo([original], { ...emptyFrame, material: "Oak" }));
   assert.equal(demo([uploaded]), undefined);
   assert.equal(demo([original, uploaded]), undefined);
-  assert.equal(demo([original], { ...emptyFrame, material: "Oak" }), undefined);
   assert.equal(demo([original], emptyFrame, original), undefined);
   assert.equal(sampleFor("static", "Pink Noise", "Another painter", [original], emptyFrame, ""), undefined);
 });

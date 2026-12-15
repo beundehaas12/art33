@@ -32,9 +32,9 @@ export function LanguageSwitch() {
   const { language, select, t } = useLanguage();
   return (
     <div className="languages" role="group" aria-label={t.languageLabel}>
-      <button lang="nl" aria-label={t.dutchName} title={t.dutchName} aria-pressed={language === "nl"} onClick={() => select("nl")}>NL</button>
+      <button lang="nl" aria-label={t.dutchName} title={t.dutchName} aria-pressed={language === "nl"} onClick={() => select("nl")}>{t.dutchShort}</button>
       <span aria-hidden="true">/</span>
-      <button lang="en" aria-label={t.englishName} title={t.englishName} aria-pressed={language === "en"} onClick={() => select("en")}>EN</button>
+      <button lang="en" aria-label={t.englishName} title={t.englishName} aria-pressed={language === "en"} onClick={() => select("en")}>{t.englishShort}</button>
     </div>
   );
 }

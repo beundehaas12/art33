@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowUpRight, ArrowRight, CircleHelp } from "lucide-react";
 import { useLanguage } from "./language";
 import { dimensions, type Painting, type Choice } from "@/lib/collection";
 import { Gallery } from "./gallery";
-import { useGallery } from "./shell";
+import { useGallery } from "./frame";
 import { Availability } from "./availability";
 import { RentalPicker } from "./rental";
 import { rentalQuote } from "@/lib/rental";
@@ -28,7 +28,7 @@ export function Detail({ work }: { work: Painting }) {
   const available = work.status === "available";
 
   return (
-    <main className="wrap work-page">
+    <main className="column work-page">
       <div className="work-nav">
         <Link href={"/" + query} className="back"><ArrowLeft size={18} /> {t.back}</Link>
         {position >= 0 && result.length > 1 && <div>

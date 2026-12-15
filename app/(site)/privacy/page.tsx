@@ -15,7 +15,7 @@ export default async function PrivacyPage() {
   const document = await getDocument("privacy", language);
   if (!document) notFound();
   return (
-    <main className="wrap legal-page">
+    <main className="column legal-page">
       <h1 className="display">{document.title}</h1>
       <Markdown source={document.body} />
     </main>

@@ -15,7 +15,6 @@ export function Gallery({ work }: { work: Painting }) {
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [zoom, setZoom] = useState(false);
-  const strip = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
   const active = Math.min(index, total - 1);
@@ -31,15 +30,6 @@ export function Gallery({ work }: { work: Painting }) {
       default: return t.photo + " " + (i + 1);
     }
   }
-
-  useEffect(() => {
-    const row = strip.current;
-    if (!row || row.scrollWidth <= row.clientWidth) return;
-    const item = row.children[active].getBoundingClientRect();
-    const bounds = row.getBoundingClientRect();
-    if (item.left - 5 < bounds.left) row.scrollLeft += item.left - 5 - bounds.left;
-    else if (item.right + 5 > bounds.right) row.scrollLeft += item.right + 5 - bounds.right;
-  }, [active, total]);
 
   function step(direction: number) {
     setZoom(false);
@@ -111,7 +101,7 @@ export function Gallery({ work }: { work: Painting }) {
       <section className="gallery" aria-label={t.gallery}>
         {stage(false)}
         {total > 1 && <div className="viewer-bar">
-          <div className="thumbnails" ref={strip}>
+          <div className="thumbnails">
             {photos.map((photo, i) => (
               <div className="photo-thumb" key={i}>
                 <button type="button" aria-label={label(photo,i)} title={label(photo,i)} aria-pressed={i === active} onClick={() => setIndex(i)}>
