@@ -6,7 +6,7 @@ html:has(.site-footer) {
 body:has(.site-footer) { background: var(--paper); }
 
 /* Each band takes its height from the controls and text in it. */
-.site-header { border-bottom: 1px solid var(--line); }
+.site-header { border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
 .bar {
   display: flex;
   align-items: center;

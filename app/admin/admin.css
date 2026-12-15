@@ -1,6 +1,6 @@
 /* Studio navigation */
 .dashboard-header .column, .admin.column { --content-width: 88rem; }
-.dashboard-header { border-bottom: 1px solid var(--line); }
+.dashboard-header { border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
 .admin-banner, .admin-brand, .admin-banner a, .admin-tabs > div, .admin-tabs a, .admin-bar, .directory-tools, .actions, .save-bar {
   display: flex;
   align-items: center;
