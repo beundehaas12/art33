@@ -11,8 +11,7 @@ import { useSiteData } from "./catalogue";
 import { Availability } from "./availability";
 import { useGallery } from "./frame";
 import { Artwork } from "./artwork";
-import { AtelierTitle, CoverArt, Spotlight } from "./exhibition";
-import { PaintFlower } from "./paint-flower";
+import { CoverArt } from "./exhibition";
 
 type MenuOption = { id: string; label: string; detail?: string };
 
@@ -95,7 +94,7 @@ function Card({ work, query, priority }: { work: Painting; query: string; priori
 export function Collection() {
   const { t } = useLanguage();
   const { works } = useSiteData();
-  const { open, design } = useGallery();
+  const { open } = useGallery();
   const { search, query, sizes, prices, sorts, availability, status, artists, artist,
     size, price, sorting, list, active, filtered, result } = useCatalogue();
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -114,20 +113,17 @@ export function Collection() {
   return (
     <main className="collection">
       <div className="column collection-heading">
-        {design === "nocturne" && !filtered && !list && <Spotlight works={result} query={query} />}
         <div className="intro">
           <div className="masthead">
-            {design === "atelier" ? <AtelierTitle works={result} query={query} /> :
-              <h1 className={t.title.length > 15 ? "display long-title" : "display"}>{t.title}</h1>}
+            <h1 className={t.title.length > 15 ? "display long-title" : "display"}>{t.title}</h1>
           </div>
-          {design === "pop" && <PaintFlower />}
           <div className="statement">
             <p>{t.intro} <span>{t.framed}</span></p>
             <button type="button" onClick={() => open("guide")}>
               <span>{t.buyRent}</span><ArrowUpRight size={18} />
             </button>
           </div>
-          {design === "original" && cover && <CoverArt work={cover} query={query} />}
+          {cover && <CoverArt work={cover} query={query} />}
         </div>
       </div>
       <div className="column collection-body">
@@ -183,7 +179,7 @@ export function Collection() {
           <section className="craft">
             <img src={t.workshopPhoto} alt={t.workshop} width="1536" height="1024" loading="lazy" />
             <div>
-              {design === "original" && <span className="craft-label">{t.craftLabel}</span>}
+              <span className="craft-label">{t.craftLabel}</span>
               <h2 className="display">{t.craftTitle}</h2>
               <p>{t.originals}</p>
               <p>{t.customFrame}</p>

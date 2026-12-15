@@ -1,10 +1,7 @@
-/* iPhone paints the area under the footer with the body colour.
-   That colour is the footer's black. The page keeps its own paper. */
 html:has(.site-footer),
 body:has(.site-footer) {
-  background: #121210;
+  background: var(--paper);
 }
-[data-design=original] { background-color: var(--paper); }
 
 /* Each band takes its height from the controls and text in it. */
 .site-header { border-bottom: 1px solid var(--line); }
@@ -36,15 +33,16 @@ body:has(.site-footer) {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 18px 32px;
-  border-top: 1px solid #ffffff38;
+  border-top: 1px solid var(--line);
   padding-block: 28px max(28px, env(safe-area-inset-bottom));
-  color: #d3d1ca;
+  background: var(--paper);
+  color: var(--ink);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 .legal-links small { font-size: inherit; }
 .legal-links nav { font-size: inherit; gap: 12px 24px; font-weight: 500; }
-.to-top { display: inline-flex; gap: 6px; align-items: center; color: var(--paper); font-weight: 590; }
+.to-top { display: inline-flex; gap: 6px; align-items: center; color: var(--ink); font-weight: 590; }
 
 .legal-page { --content-width: 712px; overflow-wrap: anywhere; padding-block: 48px 20px; }
 .legal-page .display { font-size: clamp(48px, 6vw, 84px); margin-bottom: 28px; }

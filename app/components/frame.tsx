@@ -9,11 +9,9 @@ import { useSiteData } from "./catalogue";
 import { Brush, Star } from "./marks";
 import { Dialog } from "./dialog";
 import { Enquiry, type EnquirySelection } from "./enquiry";
-import { designCookie, type Design } from "@/lib/design";
-import { DesignSwitch } from "./design-switch";
 
 type Panel = "about" | "guide" | "menu" | EnquirySelection;
-type Gallery = { open: (panel: Panel) => void; design: Design };
+type Gallery = { open: (panel: Panel) => void };
 
 const GalleryContext = createContext<Gallery | null>(null);
 export function useGallery() {
@@ -22,26 +20,11 @@ export function useGallery() {
   return state;
 }
 
-function numberedMark(value: string) {
-  const match = /^(.*?)(\d+)$/.exec(value);
-  if (!match) return value;
-  return <>{match[1]}<sup>{match[2]}</sup></>;
-}
-
 function Brand({ onClick }: { onClick?: () => void }) {
-  const { design } = useGallery();
   const { t } = useLanguage();
-  const pop = t.popMark.endsWith("!") ? t.popMark.slice(0, -1) : t.popMark;
   return (
     <Link href="/" onClick={onClick} className="brand">
-      {design === "original" && <img src={t.brandLogo} alt={t.wordmark} width="550" height="220" />}
-      {design === "atelier" && numberedMark(t.atelierMark)}
-      {design === "nocturne" && <>
-        <svg viewBox="0 0 42 38" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          {[0, 7, 14].map(x => <ellipse key={x} cx={14 + x} cy="19" rx="9" ry="18" transform={`rotate(35 ${14 + x} 19)`} />)}
-        </svg>{t.nocturneMark}
-      </>}
-      {design === "pop" && <>{pop}{t.popMark.endsWith("!") && <span aria-hidden="true">!</span>}</>}
+      <img src={t.brandLogo} alt={t.wordmark} width="550" height="220" />
     </Link>
   );
 }
@@ -78,17 +61,11 @@ function Information({ about, close }: { about: boolean; close: () => void }) {
   );
 }
 
-export function Frame({ children, year, initialDesign }: { children: ReactNode; year: string; initialDesign: Design }) {
+export function Frame({ children, year }: { children: ReactNode; year: string }) {
   const { t, language } = useLanguage();
   const { legal } = useSiteData();
   const pathname = usePathname();
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [design, setDesign] = useState(initialDesign);
-
-  function chooseDesign(next: Design) {
-    document.cookie = `${designCookie}=${next}; Max-Age=31536000; Path=/; SameSite=Lax`;
-    setDesign(next);
-  }
 
   useEffect(() => { setPanel(null); }, [pathname]);
 
@@ -105,14 +82,13 @@ export function Frame({ children, year, initialDesign }: { children: ReactNode; 
   const contact = <button className="pill solid contact" onClick={() => setPanel({})}>{t.contact} <ArrowUpRight size={18} /></button>;
 
   return (
-    <GalleryContext.Provider value={{ open: setPanel, design }}>
-      <div data-design={design}>
+    <GalleryContext.Provider value={{ open: setPanel }}>
+      <div data-design="original">
         <header id="site-header" className="site-header">
           <div className="column bar">
             <Brand />
             <nav aria-label={t.main}>{navigation}</nav>
             <div className="header-actions">
-              <DesignSwitch design={design} onSelect={chooseDesign} />
               <LanguageSwitch />
               {contact}
               <button className="menu-button" aria-label={t.openMenu} onClick={() => setPanel("menu")}><Menu size={26} /></button>
