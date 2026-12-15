@@ -9,6 +9,7 @@ html:has([data-design=pop]) {
   --pink: #ffacda;
   background: var(--ink) linear-gradient(var(--lemon) 50%, var(--ink) 50%) no-repeat;
 }
+body:has([data-design=pop]) { background: #172fbc; }
 [data-design=pop] {
   --display: "Dela Gothic One", "Outfit Variable", sans-serif;
   --accent: #98265a;

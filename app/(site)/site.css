@@ -1,9 +1,10 @@
-/* The canvas exposed by elastic scrolling matches each end of the document.
-   The page itself keeps its paper colour, even when it is very short. */
-html:has(.site-footer) {
-  background: var(--ink) linear-gradient(var(--paper) 50%, var(--ink) 50%) no-repeat;
+/* iPhone paints the area under the footer with the body colour.
+   That colour is the footer's black. The page keeps its own paper. */
+html:has(.site-footer),
+body:has(.site-footer) {
+  background: #121210;
 }
-body:has(.site-footer) { background: var(--paper); }
+[data-design=original] { background-color: var(--paper); }
 
 /* Each band takes its height from the controls and text in it. */
 .site-header { border-bottom: 1px solid var(--line); }

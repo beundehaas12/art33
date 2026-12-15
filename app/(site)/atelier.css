@@ -5,7 +5,9 @@ html:has([data-design=atelier]) {
   --line: #48192445;
   --muted: #6e6058;
   --red: #993e32;
+  background: #481924;
 }
+body:has([data-design=atelier]) { background: #481924; }
 [data-design=atelier] {
   --display: "Newsreader Variable", Georgia, serif;
   --accent: var(--red);
