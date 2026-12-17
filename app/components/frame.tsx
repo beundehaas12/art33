@@ -29,8 +29,7 @@ function Brand({ onClick }: { onClick?: () => void }) {
   );
 }
 
-function Information({ about, close }: { about: boolean; close: () => void }) {
-  const { open } = useGallery();
+function Information({ about, close, email }: { about: boolean; close: () => void; email: string }) {
   const { t } = useLanguage();
   return (
     <Dialog label={about ? t.aboutTitle : t.guide} onClose={close} className="info">
@@ -55,13 +54,13 @@ function Information({ about, close }: { about: boolean; close: () => void }) {
             ))}
           </div>
         )}
-        <button className="pill solid" onClick={() => open({})}>{t.contact} <ArrowUpRight size={18} /></button>
+        {email && <a className="pill solid" href={`mailto:${email}`} onClick={close}>{t.contact} <ArrowUpRight size={18} /></a>}
       </div>
     </Dialog>
   );
 }
 
-export function Frame({ children, year }: { children: ReactNode; year: string }) {
+export function Frame({ children, year, email }: { children: ReactNode; year: string; email: string }) {
   const { t, language } = useLanguage();
   const { legal } = useSiteData();
   const pathname = usePathname();
@@ -90,7 +89,7 @@ export function Frame({ children, year }: { children: ReactNode; year: string })
       <button onClick={() => setPanel("about")}>{t.about}</button>
     </>
   );
-  const contact = <button className="pill solid contact" onClick={() => setPanel({})}>{t.contact} <ArrowUpRight size={18} /></button>;
+  const contact = email ? <a className="pill solid contact" href={`mailto:${email}`} onClick={close}>{t.contact} <ArrowUpRight size={18} /></a> : null;
 
   return (
     <GalleryContext.Provider value={{ open: setPanel }}>
@@ -137,8 +136,8 @@ export function Frame({ children, year }: { children: ReactNode; year: string })
             </div>
           </Dialog>
         )}
-        {(panel === "guide" || panel === "about") && <Information about={panel === "about"} close={close} />}
-        {panel && typeof panel === "object" && <Enquiry {...panel} close={close} />}
+        {(panel === "guide" || panel === "about") && <Information about={panel === "about"} close={close} email={email} />}
+        {panel && typeof panel === "object" && <Enquiry work={panel.work} close={close} />}
       </div>
     </GalleryContext.Provider>
   );

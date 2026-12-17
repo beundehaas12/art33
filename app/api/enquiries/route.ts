@@ -8,7 +8,7 @@ import { resolveLanguage } from "@/lib/i18n";
 import { rentalQuote, validDuration, validStartDate, type RentalPricing, type RoundApply, type RoundMode } from "@/lib/rental";
 import { roundApplies, roundModes } from "@/lib/rental";
 import { getCopy } from "@/lib/content";
-import { deliverContact, deliverEnquiry, type EnquiryMail } from "@/lib/enquiry-mail";
+import { deliverEnquiry, type EnquiryMail } from "@/lib/enquiry-mail";
 
 export const runtime = "nodejs";
 
@@ -61,12 +61,13 @@ export async function POST(request: Request) {
       };
     }
   }
-  if (work && data.status !== work.status) {
+  if (!work) return invalid();
+  if (data.status !== work.status) {
     return Response.json({ error: "Availability changed" }, { status: 409 });
   }
-  if (work?.status === "available") {
+  if (work.status === "available") {
     if (data.choice !== "buy" && data.choice !== "rent") return invalid();
-  } else if (data.choice !== undefined || (!work && !message)) return invalid();
+  } else if (data.choice !== undefined) return invalid();
 
   const renting = data.choice === "rent";
   const delivery = parseDelivery(data.delivery);
@@ -100,17 +101,11 @@ export async function POST(request: Request) {
     })), rule);
   }
 
-  if (!work) {
-    const sent = await deliverContact({ name, email, phone: phone || null, message }, new URL(request.url).origin);
-    if (!sent) return unavailable();
-    return Response.json({ ok: true }, { status: 201 });
-  }
-
   // The client echoes the reviewed subtotal. Only the server's quote is stored.
   if (delivery && work && data.subtotalCents !== (quote?.totalCents ?? work.buy_cents)) {
     return Response.json({ error: "Price changed" }, { status: 409 });
   }
-  const choice = work ? data.choice ?? (work.status === "sold" ? "similar" : "availability") : null;
+  const choice = data.choice ?? (work.status === "sold" ? "similar" : "availability");
   const inserted = await service.from("enquiries").insert({
     name, email, phone: phone || null, locale: language,
     message, ...deliveryColumns(delivery),

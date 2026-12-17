@@ -9,15 +9,14 @@ import { Dialog } from "./dialog";
 import { Artwork } from "./artwork";
 import { Star } from "./marks";
 
-export type EnquirySelection = { work?: Painting };
+export type EnquirySelection = { work: Painting };
 
 export function Enquiry({ close, work }: EnquirySelection & { close: () => void }) {
   const { t, language } = useLanguage();
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
-  const heading = work?.status === "rented" ? t.rentedForm : work?.status === "sold" ? t.soldForm : t.contact;
-  const placeholder = work?.status === "rented" ? t.availabilityMessage :
-    work?.status === "sold" ? t.similarMessage : t.ask;
+  const heading = work.status === "rented" ? t.rentedForm : t.soldForm;
+  const placeholder = work.status === "rented" ? t.availabilityMessage : t.similarMessage;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (state !== "idle") return;
@@ -48,19 +47,17 @@ export function Enquiry({ close, work }: EnquirySelection & { close: () => void 
         {state === "sent" ? (
           <div className="sent" role="status">
             <h2 className="display">{t.thanks} <Star /></h2>
-            <p>{work ? t.received + " " + work.title + "." : t.receivedGeneral} {t.reply}</p>
+            <p>{t.received} {work.title}. {t.reply}</p>
             <button type="button" className="pill solid" onClick={close}>{t.done}</button>
           </div>
         ) : (
           <>
             <h2 className="display">{heading}</h2>
-            {work && (
-              <div className="summary">
-                <Artwork alt="" photo={work.photos[0]} preview />
-                <div><strong>{work.title}</strong><p>{work.artist}</p></div>
-                <strong>{t[work.status]}</strong>
-              </div>
-            )}
+            <div className="summary">
+              <Artwork alt="" photo={work.photos[0]} preview />
+              <div><strong>{work.title}</strong><p>{work.artist}</p></div>
+              <strong>{t[work.status]}</strong>
+            </div>
             <form onSubmit={submit}>
               <div className="contact-fields">
                 <label className="full-name">{t.name}<input name="name" autoComplete="name" required maxLength={100} pattern=".*\S.*" /></label>
@@ -70,14 +67,13 @@ export function Enquiry({ close, work }: EnquirySelection & { close: () => void 
                     onChange={({ currentTarget }) => currentTarget.setCustomValidity(validPhone(currentTarget.value) ? "" : t.invalidPhone)} />
                 </label>
               </div>
-              <label>{t.message}{work && <span> ({t.optional})</span>}
-                <textarea name="message" rows={4} maxLength={2000} required={!work}
-                  placeholder={placeholder} />
+              <label>{t.message} <span>({t.optional})</span>
+                <textarea name="message" rows={4} maxLength={2000} placeholder={placeholder} />
               </label>
               {error && <p role="alert">{error}</p>}
               <button className="pill solid" disabled={state === "sending"}>
                 {state === "sending" ? <>{t.sending} <LoaderCircle className="spin" size={18} /></> :
-                  <>{work ? t.sendEnquiry : t.sendMessage} <ArrowUpRight size={19} /></>}
+                  <>{t.sendEnquiry} <ArrowUpRight size={19} /></>}
               </button>
             </form>
           </>

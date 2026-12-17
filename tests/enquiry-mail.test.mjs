@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { copy } from "../lib/i18n.ts";
-import { deliverContact, deliverEnquiry, enquiryVariables, noticeVariables } from "../lib/enquiry-mail.ts";
+import { deliverEnquiry, enquiryVariables, noticeVariables } from "../lib/enquiry-mail.ts";
 
 const text = (language = "en") => copy[language];
 
@@ -97,31 +97,6 @@ test("the gallery notice fills every variable in its template", () => {
   assert.equal(notice.DELIVERY, "Keizersgracht 1, 1015 CJ Amsterdam, Netherlands");
   assert.equal(notice.ADMIN_URL, site + "/admin/enquiries?open=enq-1");
   assert.equal(notice.REQUEST_TYPE, "Buy");
-});
-
-test("a contact message fills the gallery template and is not stored", async t => {
-  const html = readFileSync(new URL("../emails/contact-notification.html", import.meta.url), "utf8");
-  const keys = new Set([...html.matchAll(/\{\{\{(\w+)\}\}\}/g)].map(match => match[1]));
-  const messages = [];
-  t.mock.method(globalThis, "fetch", async (_url, options) => {
-    messages.push(JSON.parse(options.body));
-    return new Response("{}", { status: 200 });
-  });
-  t.after(() => t.mock.restoreAll());
-  process.env.RESEND_API_KEY = "re_test";
-  process.env.GALLERY_EMAIL = "gallery@example.com";
-  const sent = await deliverContact({
-    name: "Ada <script>", email: "ada@example.com", phone: null, message: "Can you deliver?",
-  }, site);
-  assert.equal(sent, true);
-  assert.equal(messages.length, 1);
-  assert.equal(messages[0].template.id, "contact-notification");
-  assert.equal(messages[0].to[0], "gallery@example.com");
-  assert.equal(messages[0].reply_to, "ada@example.com");
-  assert.deepEqual(new Set(Object.keys(messages[0].template.variables)), keys);
-  assert.equal(messages[0].template.variables.VISITOR_NAME, "Ada &lt;script&gt;");
-  assert.equal(messages[0].template.variables.VISITOR_PHONE, "Not given");
-  assert.equal(messages[0].template.variables.MESSAGE, "Can you deliver?");
 });
 
 test("a buy or rent enquiry sends the visitor confirmation and the gallery notice", async t => {
