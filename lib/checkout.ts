@@ -1,53 +1,12 @@
 import type { Language } from "./i18n";
 
-// Country names are localised for display. Store the code so the inbox can use English.
-const countries = `AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ
-BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
-CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ
-DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR
-GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU
-ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ
-LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ
-NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA
-RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ
-TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW`.split(/\s+/);
+// Shipping is limited to the Netherlands. Store the code so the inbox can use English.
+export const shippingCountry = "NL";
 
 const regionNames = {
   en: new Intl.DisplayNames("en", { type: "region" }),
   nl: new Intl.DisplayNames("nl", { type: "region" }),
 };
-
-function normalise(value: string) {
-  return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
-}
-
-export function countryOptions(language: Language) {
-  const collator = new Intl.Collator(language);
-  const other = language === "nl" ? "en" : "nl";
-  return countries.map(code => {
-    const name = regionNames[language].of(code) || code;
-    return { code, name, terms: [name, regionNames[other].of(code) || code].map(normalise) };
-  })
-    .sort((a, b) => collator.compare(a.name, b.name));
-}
-
-export function priorityCountries(selected: string) {
-  return [...new Set([selected, "NL", "BE", "DE"])];
-}
-
-export function matchingCountries(options: ReturnType<typeof countryOptions>, search: string, selected: string) {
-  const term = normalise(search);
-  if (!term) {
-    const first = priorityCountries(selected);
-    return [...first.flatMap(code => options.filter(item => item.code === code)),
-      ...options.filter(item => !first.includes(item.code))];
-  }
-  const code = term === "uk" ? "GB" : term === "usa" ? "US" : term.toUpperCase();
-  const exact = options.filter(item => item.code === code);
-  const rest = options.filter(item => item.code !== code && item.terms.some(name => name.includes(term)));
-  const starts = (item: typeof options[number]) => item.terms.some(name => name.startsWith(term));
-  return [...exact, ...rest.filter(starts), ...rest.filter(item => !starts(item))];
-}
 
 export type Address = { street: string; extra: string; postcode: string; city: string; country: string };
 export type Delivery = { method: "pickup" } | { method: "shipping"; address: Address };
@@ -106,7 +65,7 @@ export function parseDelivery(value: unknown): Delivery | null {
   if (value.method === "pickup") return { method: "pickup" };
   if (value.method !== "shipping" || !("address" in value) || !value.address || typeof value.address !== "object") return null;
   const raw = value.address as Record<string, unknown>;
-  if (typeof raw.country !== "string" || !countries.includes(raw.country)) return null;
+  if (raw.country !== shippingCountry) return null;
   const address: Address = { street: "", extra: "", postcode: "", city: "", country: raw.country };
   for (const key of Object.keys(addressLimits) as (keyof typeof addressLimits)[]) {
     const field = raw[key] ?? "";

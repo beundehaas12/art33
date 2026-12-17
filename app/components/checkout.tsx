@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, Clock3, LoaderCircle, Pencil, Store, Truck } from "lucide-react";
-import { addressLimits, addressLines, type Address, type Delivery } from "@/lib/checkout";
-import { CountryPicker } from "./country-picker";
+import { addressLimits, addressLines, shippingCountry, type Address, type Delivery } from "@/lib/checkout";
 import { dimensions, type Choice, type Painting } from "@/lib/collection";
 import { validPhone } from "@/lib/contact";
 import { rentalQuote, validStartDate } from "@/lib/rental";
@@ -16,10 +15,11 @@ import { RentalPicker } from "./rental";
 import { StartDateField } from "./start-date";
 import { Star } from "./marks";
 
-const blankAddress: Address = { street: "", extra: "", postcode: "", city: "", country: "NL" };
+const blankAddress: Address = { street: "", extra: "", postcode: "", city: "", country: shippingCountry };
 
 function ShippingFields({ address, change }: { address: Address; change: (address: Address) => void }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const country = new Intl.DisplayNames(language, { type: "region" }).of(shippingCountry);
   const fields = [
     ["street", t.addressStreet, "address-line1"],
     ["extra", t.addressExtra, "address-line2"],
@@ -29,7 +29,9 @@ function ShippingFields({ address, change }: { address: Address; change: (addres
   return (
     <fieldset className="checkout-fields">
       <legend>{t.shippingAddress}</legend>
-      <CountryPicker value={address.country} change={country => change({ ...address, country })} />
+      <label className="full">{t.addressCountry}
+        <input name="country" autoComplete="shipping country" value={country} readOnly />
+      </label>
       {fields.map(([key, label, autocomplete]) => (
         <label key={key} className={key === "street" || key === "extra" ? "full" : ""}>
           {label}{key === "extra" && <span> ({t.optional})</span>}
@@ -110,7 +112,7 @@ export function Checkout({ work, choice, initialMonths }: Props) {
         body: JSON.stringify({
           ...contact, language, message: message.trim(), choice, slug: work.slug, status: "available",
           ...(quote && { months, startDate }), subtotalCents,
-          delivery: shipping ? { method, address } : { method },
+          delivery: shipping ? { method, address: { ...address, country: shippingCountry } } : { method },
         }),
       });
       if (response.status === 409) {

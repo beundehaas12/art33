@@ -1,25 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  addressLines, countryOptions, deliveryColumns, deliveryFromRow, matchingCountries, parseDelivery,
+  addressLines, deliveryColumns, deliveryFromRow, parseDelivery,
 } from "../lib/checkout.ts";
 
-const address = { street: "Teststraat 11", city: "Antwerpen", postcode: "2000", country: "BE", extra: "Bus 2" };
+const address = { street: "Keizersgracht 1", city: "Amsterdam", postcode: "1015 CJ", country: "NL", extra: "2 hoog" };
 const shipping = { method: "shipping", address };
-
-test("country lookup works in both languages and keeps the selected country first", () => {
-  for (const language of ["en", "nl"]) {
-    const options = countryOptions(language);
-    const matches = term => matchingCountries(options, term, "FR");
-    assert.equal(matches("")[0].code, "FR");
-    assert.equal(new Set(matches("").map(item => item.code)).size, options.length);
-    assert.equal(matches("belgie")[0].code, "BE");
-    assert.equal(matches("belgium")[0].code, "BE");
-    assert.equal(matches(" DE ")[0].code, "DE");
-    assert.equal(matches("UK")[0].code, "GB");
-    assert.deepEqual(matches("nonsense"), []);
-  }
-});
 
 test("pickup discards any leftover address and shipping costs cannot be supplied by the visitor", () => {
   assert.deepEqual(parseDelivery({ ...shipping, method: "pickup", cost: 50 }), { method: "pickup" });
@@ -29,11 +15,12 @@ test("pickup discards any leftover address and shipping costs cannot be supplied
 });
 
 test("shipping requires a valid country and a complete address", () => {
-  for (const bad of [{ country: "ZZ" }, { city: " " }, { street: "x".repeat(121) }, { postcode: 2000 }, { extra: "a\nb" }]) {
+  for (const bad of [{ country: "BE" }, { country: "ZZ" }, { city: " " }, { street: "x".repeat(121) }, { postcode: 2000 }, { extra: "a\nb" }]) {
     assert.equal(parseDelivery({ method: "shipping", address: { ...address, ...bad } }), null);
   }
-  assert.equal(addressLines(address, "nl"), "Teststraat 11\nBus 2\n2000 Antwerpen\nBelgië");
-  assert.equal(addressLines(address, "en"), "Teststraat 11\nBus 2\n2000 Antwerpen\nBelgium");
+  assert.deepEqual(parseDelivery(shipping), shipping);
+  assert.equal(addressLines(address, "nl"), "Keizersgracht 1\n2 hoog\n1015 CJ Amsterdam\nNederland");
+  assert.equal(addressLines(address, "en"), "Keizersgracht 1\n2 hoog\n1015 CJ Amsterdam\nNetherlands");
 });
 
 test("delivery columns store a shipping address and keep pickup empty", () => {
