@@ -29,6 +29,12 @@ test("segment counts respect status and search even when the selected category i
   assert.deepEqual(filterEnquiries(messages, { ...defaultFilters, query: "delft" }).matches, [messages[2]]);
 });
 
+test("search matches the shipping address", () => {
+  const shipped = { ...messages[0], message: "", address: "Keizersgracht 1 1015 CJ Amsterdam Netherlands NL" };
+  assert.deepEqual(filterEnquiries([shipped], { ...defaultFilters, query: "1015 cj" }).matches, [shipped]);
+  assert.deepEqual(filterEnquiries([shipped], { ...defaultFilters, query: "netherlands" }).matches, [shipped]);
+});
+
 test("oldest first leaves the original inbox order intact", () => {
   const original = [...messages];
   const result = filterEnquiries(messages, { ...defaultFilters, oldestFirst: true });

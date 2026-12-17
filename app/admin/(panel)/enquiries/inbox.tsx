@@ -31,6 +31,7 @@ type Entry = {
   artist: string | null;
   photo?: string;
   message: string;
+  address?: string | null;
   language: string;
   phone: string | null;
   workStatus: string | null;

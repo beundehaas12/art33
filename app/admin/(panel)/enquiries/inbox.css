@@ -99,7 +99,7 @@
 .request-details dl { margin-top: 20px; font-size: 15px; }
 .request-details dl > div { display: flex; justify-content: space-between; gap: 10px; padding-block: 6px; border-top: 1px solid var(--line); }
 .request-details dt { color: var(--muted); }
-.request-details dd { font-weight: 620; text-align: right; }
+.request-details dd { font-weight: 620; text-align: right; white-space: pre-line; }
 .request-details dd::first-letter { text-transform: uppercase; }
 .admin .inbox-panel form { gap: 14px; }
 .inbox-panel textarea { resize: vertical; }

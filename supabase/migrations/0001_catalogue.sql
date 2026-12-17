@@ -118,8 +118,43 @@ create table public.enquiries (
   round_to_cents int check (round_to_cents is null or round_to_cents in (1, 100)),
   round_mode text check (round_mode is null or round_mode in ('half_up', 'down', 'up')),
   round_apply text check (round_apply is null or round_apply in ('per_month', 'on_total')),
+  delivery_method text,
+  address_street text,
+  address_extra text,
+  address_postcode text,
+  address_city text,
+  address_country text,
   inbox_status text not null default 'new' check (inbox_status in ('new', 'contacted', 'closed')),
-  owner_note text
+  owner_note text,
+  constraint enquiries_delivery_shape check (
+    (
+      delivery_method is null
+      and address_street is null and address_extra is null and address_postcode is null
+      and address_city is null and address_country is null
+    )
+    or (
+      delivery_method = 'pickup'
+      and address_street is null and address_extra is null and address_postcode is null
+      and address_city is null and address_country is null
+    )
+    or (
+      delivery_method = 'shipping'
+      and address_street is not null
+      and char_length(address_street) between 1 and 120
+      and char_length(btrim(address_street)) = char_length(address_street)
+      and (address_extra is null or (
+        char_length(address_extra) between 1 and 80
+        and char_length(btrim(address_extra)) = char_length(address_extra)
+      ))
+      and address_postcode is not null
+      and char_length(address_postcode) between 1 and 20
+      and char_length(btrim(address_postcode)) = char_length(address_postcode)
+      and address_city is not null
+      and char_length(address_city) between 1 and 80
+      and char_length(btrim(address_city)) = char_length(address_city)
+      and address_country ~ '^[A-Z]{2}$'
+    )
+  )
 );
 
 create index enquiries_created_at on public.enquiries (created_at desc);
@@ -162,6 +197,13 @@ begin
   else
     raise exception 'Invalid enquiry';
   end if;
+  if new.choice in ('buy', 'rent') then
+    if new.delivery_method is null then
+      raise exception 'Invalid enquiry';
+    end if;
+  elsif new.delivery_method is not null then
+    raise exception 'Invalid enquiry';
+  end if;
   return new;
 end;
 $$;
@@ -189,7 +231,13 @@ begin
      or new.savings_cents is distinct from old.savings_cents
      or new.preferred_start is distinct from old.preferred_start
      or new.round_to_cents is distinct from old.round_to_cents
-     or new.round_mode is distinct from old.round_mode or new.round_apply is distinct from old.round_apply then
+     or new.round_mode is distinct from old.round_mode or new.round_apply is distinct from old.round_apply
+     or new.delivery_method is distinct from old.delivery_method
+     or new.address_street is distinct from old.address_street
+     or new.address_extra is distinct from old.address_extra
+     or new.address_postcode is distinct from old.address_postcode
+     or new.address_city is distinct from old.address_city
+     or new.address_country is distinct from old.address_country then
     raise exception 'Only the inbox status and the note can change';
   end if;
   return new;

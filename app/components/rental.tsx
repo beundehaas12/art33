@@ -23,7 +23,7 @@ export function RentalSummary({ quote }: { quote: RentalQuote }) {
   );
 }
 
-export function RentalPicker({ quote, onChange }: { quote: RentalQuote; onChange: (months: number) => void }) {
+export function RentalPicker({ quote, onChange, showSummary = true }: { quote: RentalQuote; onChange: (months: number) => void; showSummary?: boolean }) {
   const { t } = useLanguage();
   const tiers = [...useSiteData().tiers].sort((a, b) => a.months - b.months);
   const { months } = quote;
@@ -49,7 +49,7 @@ export function RentalPicker({ quote, onChange }: { quote: RentalQuote; onChange
                 if (validDuration(valueAsNumber)) onChange(valueAsNumber);
               }}
               onBlur={() => setEditing(null)}
-              onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
+              onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } }}
             />
             {months === 1 ? t.month : t.months}
           </label>
@@ -65,7 +65,7 @@ export function RentalPicker({ quote, onChange }: { quote: RentalQuote; onChange
           </button>
         ))}
       </div>
-      <RentalSummary quote={quote} />
+      {showSummary && <RentalSummary quote={quote} />}
     </div>
   );
 }

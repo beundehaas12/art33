@@ -3,6 +3,7 @@ import { artworkUrl, createPublicClient, createServiceClient, orderedImages, rel
 import { readDescription } from "@/lib/photography";
 import { sampleFor } from "@/lib/sample-photos";
 import { validPhone } from "@/lib/contact";
+import { deliveryColumns, parseDelivery } from "@/lib/checkout";
 import { resolveLanguage } from "@/lib/i18n";
 import { rentalQuote, validDuration, validStartDate, type RentalPricing, type RoundApply, type RoundMode } from "@/lib/rental";
 import { roundApplies, roundModes } from "@/lib/rental";
@@ -67,6 +68,10 @@ export async function POST(request: Request) {
   } else if (data.choice !== undefined || (!work && !message)) return invalid();
 
   const renting = data.choice === "rent";
+  const delivery = parseDelivery(data.delivery);
+  if (work?.status === "available") {
+    if (!delivery) return invalid();
+  } else if (data.delivery !== undefined || data.subtotalCents !== undefined) return invalid();
   if (renting) {
     if (!validDuration(data.months) || (data.startDate !== undefined && data.startDate !== "" &&
         !validStartDate(data.startDate))) return invalid();
@@ -94,9 +99,14 @@ export async function POST(request: Request) {
     })), rule);
   }
 
+  // The client echoes the reviewed subtotal. Only the server's quote is stored.
+  if (delivery && work && data.subtotalCents !== (quote?.totalCents ?? work.buy_cents)) {
+    return Response.json({ error: "Price changed" }, { status: 409 });
+  }
   const choice = work ? data.choice ?? (work.status === "sold" ? "similar" : "availability") : null;
   const inserted = await service.from("enquiries").insert({
-    name, email, phone: phone || null, message, locale: language,
+    name, email, phone: phone || null, locale: language,
+    message, ...deliveryColumns(delivery),
     work_id: work?.id ?? null,
     work_title: work?.title ?? null,
     artist_name: work?.artist ?? null,
@@ -120,9 +130,9 @@ export async function POST(request: Request) {
     if (inserted.error.message.includes("Invalid enquiry")) return invalid();
     return unavailable();
   }
-  if ((choice === "buy" || choice === "rent") && work) {
+  if ((choice === "buy" || choice === "rent") && work && delivery) {
     await deliverEnquiry({
-      language, artwork,
+      language, artwork, deliveryMethod: delivery.method,
       name, email, phone: phone || null, message, choice,
       workTitle: work.title, artist: work.artist,
       priceCents: choice === "buy" ? work.buy_cents : null,

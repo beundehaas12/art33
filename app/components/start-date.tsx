@@ -101,9 +101,8 @@ function Calendar({ selected, choose, close }: {
   );
 }
 
-export function StartDateField() {
+export function StartDateField({ value, onChange }: { value: string; onChange: (date: string) => void }) {
   const { t, language } = useLanguage();
-  const [value, setValue] = useState("");
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
@@ -117,7 +116,7 @@ export function StartDateField() {
         <ChevronDown size={16} />
       </button>
       {open && <Calendar selected={value} close={() => setOpen(false)} choose={(next) => {
-        setValue(next);
+        onChange(next);
         setOpen(false);
       }} />}
     </div>

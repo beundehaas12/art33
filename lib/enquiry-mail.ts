@@ -1,4 +1,5 @@
 import type { Language } from "./i18n";
+import type { Delivery } from "./checkout";
 
 export type EnquiryMail = {
   language: Language;
@@ -7,6 +8,7 @@ export type EnquiryMail = {
   phone: string | null;
   message: string;
   choice: "buy" | "rent";
+  deliveryMethod?: Delivery["method"];
   workTitle: string;
   artist: string;
   artwork?: {
@@ -76,6 +78,10 @@ export function enquiryVariables(enquiry: EnquiryMail, site: string) {
   const name = enquiry.name.split(/\s+/)[0];
   const greeting = /^[\p{L}\p{M}’'-]{1,40}$/u.test(name) ? " " + name : "";
   const promise = nl ? "We nemen binnen 48 uur contact met je op." : "We’ll be in touch within 48 hours.";
+  const shipping = enquiry.deliveryMethod === "shipping";
+  const deliveryNote = shipping
+    ? nl ? "We sturen je eerst een aparte offerte voor het vervoer." : "We’ll send you a separate shipping quote first."
+    : nl ? "Je kunt het werk op afspraak gratis afhalen." : "Pickup is free by appointment.";
   const intro = nl
     ? `Hoi${greeting}, we hebben je ${renting ? "huuraanvraag" : "koopaanvraag"} voor ${enquiry.workTitle} ontvangen.`
     : `Hi${greeting}, we’ve received your request to ${renting ? "rent" : "buy"} ${enquiry.workTitle}.`;
@@ -88,7 +94,9 @@ export function enquiryVariables(enquiry: EnquiryMail, site: string) {
     HEADING_URL: site + "/email/thanks-" + enquiry.language + ".png",
     HEADING: nl ? "Bedankt!" : "Thank you!",
     INTRO: intro,
-    PROMISE: promise,
+    PROMISE: enquiry.deliveryMethod
+      ? [promise, deliveryNote, nl ? "De betaling regelen we daarna." : "We’ll arrange payment afterwards."].join(" ")
+      : promise,
     ARTWORK_URL: art.photo.startsWith("/") ? site + art.photo : art.photo,
     WORK_URL: site + "/work/" + encodeURIComponent(art.slug),
     WORK_TITLE: enquiry.workTitle,
@@ -110,7 +118,8 @@ export function enquiryVariables(enquiry: EnquiryMail, site: string) {
       LABEL_2: nl ? "Techniek" : "Medium", VALUE_2: art.medium,
       LABEL_3: nl ? "Afmetingen" : "Dimensions", VALUE_3: art.dimensions,
       LABEL_4: nl ? "Lijst" : "Frame", VALUE_4: frame,
-      TOTAL_LABEL: nl ? "Koopprijs" : "Purchase price", TOTAL_PRICE: price(enquiry.priceCents),
+      TOTAL_LABEL: shipping ? (nl ? "Koopprijs excl. vervoer" : "Price excl. shipping") : (nl ? "Koopprijs" : "Purchase price"),
+      TOTAL_PRICE: price(enquiry.priceCents),
     };
   }
   const { months, monthlyCents, totalCents, discountPercent, savingsCents, preferredStart } = enquiry;
@@ -127,7 +136,8 @@ export function enquiryVariables(enquiry: EnquiryMail, site: string) {
     VALUE_3: savingsCents ? `${discountPercent}% · ${labels.save.toLowerCase()} ${price(savingsCents)}` : "0%",
     LABEL_4: discountPercent ? (nl ? "Per maand na korting" : "Discounted monthly rate") : labels.monthly,
     VALUE_4: price(monthlyCents),
-    TOTAL_LABEL: nl ? "Totale huurprijs" : "Rental total", TOTAL_PRICE: price(totalCents),
+    TOTAL_LABEL: shipping ? (nl ? "Huur excl. vervoer" : "Rent excl. shipping") : (nl ? "Totale huurprijs" : "Rental total"),
+    TOTAL_PRICE: price(totalCents),
   };
 }
 

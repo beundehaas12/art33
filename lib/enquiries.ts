@@ -30,6 +30,7 @@ type Searchable = {
   artwork: string | null;
   artist: string | null;
   message: string;
+  address?: string | null;
 };
 
 export function filterEnquiries<T extends Searchable>(entries: T[], filters: InboxFilters) {
@@ -39,7 +40,7 @@ export function filterEnquiries<T extends Searchable>(entries: T[], filters: Inb
   // Counts describe the results available in each segment with the other filters applied.
   const matches = entries.filter(row => {
     if (status && status !== row.status) return false;
-    if (query && ![row.name, row.email, row.artwork, row.artist, row.message, typeLabels[row.type]]
+    if (query && ![row.name, row.email, row.artwork, row.artist, row.message, row.address, typeLabels[row.type]]
       .some(value => value?.toLowerCase().includes(query))) return false;
     counts.all++;
     counts[row.type]++;

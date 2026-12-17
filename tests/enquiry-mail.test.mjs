@@ -25,6 +25,16 @@ const rent = {
   monthlyCents: 5850, totalCents: 35100, savingsCents: 3900, discountPercent: 10, preferredStart: "2027-03-01",
 };
 
+test("the published template distinguishes free pickup and a shipping quote", () => {
+  const pickup = enquiryVariables({ ...buy, artwork, deliveryMethod: "pickup" }, site);
+  assert.match(pickup.PROMISE, /Pickup is free/);
+  assert.match(pickup.PROMISE, /48 hours/);
+  const shipping = enquiryVariables({ ...rent, deliveryMethod: "shipping" }, site);
+  assert.match(shipping.PROMISE, /offerte/);
+  assert.match(shipping.TOTAL_LABEL, /excl. vervoer/);
+  assert.match(shipping.TOTAL_PRICE, /351/);
+});
+
 test("the pasted HTML has a complete string variable set for every enquiry", () => {
   const html = readFileSync(new URL("../emails/enquiry.html", import.meta.url), "utf8");
   const keys = new Set([...html.matchAll(/\{\{\{(\w+)\}\}\}/g)].map(match => match[1]));

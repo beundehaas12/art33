@@ -10,7 +10,7 @@ import { Gallery } from "./gallery";
 import { useGallery } from "./frame";
 import { Availability } from "./availability";
 import { RentalPicker } from "./rental";
-import { rentalQuote } from "@/lib/rental";
+import { rentalQuote, validDuration } from "@/lib/rental";
 import { useSiteData } from "./catalogue";
 
 export function Detail({ work }: { work: Painting }) {
@@ -21,8 +21,14 @@ export function Detail({ work }: { work: Painting }) {
   const { query, result, search } = useCatalogue();
   const position = result.findIndex(item => item.slug === work.slug);
   const neighbor = (offset: number) => "/work/" + result[(position + offset + result.length) % result.length].slug + query;
-  const [choice, setChoice] = useState<Choice>(search.get("price")?.startsWith("rent") ? "rent" : "buy");
-  const [months, setMonths] = useState(1);
+  const [choice, setChoice] = useState<Choice>(search.get("choice") === "rent" ||
+    (!search.has("choice") && search.get("price")?.startsWith("rent")) ? "rent" : "buy");
+  const duration = Number(search.get("months"));
+  const [months, setMonths] = useState(validDuration(duration) ? duration : 1);
+  const checkout = new URLSearchParams(search);
+  checkout.set("choice", choice);
+  if (choice === "rent") checkout.set("months", String(months));
+  else checkout.delete("months");
   const quote = rentalQuote(work.rent, months, tiers, pricing);
   const frame = [text.frame.material, text.frame.finish].filter(Boolean).join(" · ");
   const available = work.status === "available";
@@ -60,9 +66,9 @@ export function Detail({ work }: { work: Painting }) {
                 ))}
               </fieldset>
               {choice === "rent" && <RentalPicker quote={quote} onChange={setMonths} />}
-              <button className="pill solid enquire" onClick={() => open(choice === "rent" ? { work, choice, months } : { work, choice })}>
-                {choice === "rent" ? t.rentButton : t.buyButton} <ArrowUpRight size={21} />
-              </button>
+              <Link className="pill solid enquire" href={`/checkout/${work.slug}?${checkout}`}>
+                {choice === "rent" ? t.rentButton : t.buyButton} <ArrowRight size={21} />
+              </Link>
             </>
           ) : (
             <>
