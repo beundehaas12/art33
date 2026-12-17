@@ -6,7 +6,16 @@
   [data-design=original] { background-color: var(--paper); }
 }
 
-/* Each band takes its height from the controls and text in it. */
+/* Each band takes its height from the controls and text in it.
+   On a short desktop window the footer stays on the bottom edge. */
+@media (min-width: 781px) {
+  [data-design] {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  [data-design] > main { flex: 1 0 auto; }
+}
 .site-header { border-bottom: 1px solid var(--line); }
 .bar {
   display: flex;
