@@ -1,9 +1,12 @@
 import { revalidatePath } from "next/cache";
-import { createPublicClient, createServiceClient, relatedName } from "@/lib/supabase";
+import { artworkUrl, createPublicClient, createServiceClient, orderedImages, relatedName } from "@/lib/supabase";
+import { readDescription } from "@/lib/photography";
+import { sampleFor } from "@/lib/sample-photos";
 import { validPhone } from "@/lib/contact";
 import { resolveLanguage } from "@/lib/i18n";
 import { rentalQuote, validDuration, validStartDate, type RentalPricing, type RoundApply, type RoundMode } from "@/lib/rental";
 import { roundApplies, roundModes } from "@/lib/rental";
+import { deliverEnquiry, type EnquiryMail } from "@/lib/enquiry-mail";
 
 export const runtime = "nodejs";
 
@@ -22,10 +25,12 @@ export async function POST(request: Request) {
   if (data.phone !== undefined && typeof data.phone !== "string") return invalid();
   const phone = data.phone?.trim() || "";
   const message = data.message.trim();
+  const language = resolveLanguage(data.language);
   if (!name || name.length > 100 || !validPhone(phone) || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       message.length > 2000) return invalid();
 
   const service = createServiceClient();
+  let artwork: EnquiryMail["artwork"];
   let work: {
     id: string; title: string; status: string; published: boolean;
     buy_cents: number; rent_monthly_cents: number; artist: string;
@@ -33,11 +38,26 @@ export async function POST(request: Request) {
   if (data.slug !== undefined) {
     if (typeof data.slug !== "string") return invalid();
     const found = await service.from("works")
-      .select("id, title, status, published, buy_cents, rent_monthly_cents, artists(name)")
+      .select(`id, title, status, published, buy_cents, rent_monthly_cents, artists(name),
+        slug, year, width_cm, height_cm, work_copy(locale, medium, description),
+        work_images(sort, canvas_path, preview_path)`)
       .eq("slug", data.slug).maybeSingle();
     if (found.error) return unavailable();
     if (!found.data?.published) return invalid();
     work = { ...found.data, artist: relatedName(found.data.artists) };
+    const row = found.data;
+    const info = row.work_copy.find(item => item.locale === language);
+    const photos = orderedImages(row.work_images);
+    if (info && photos.length) {
+      const { frame, framePhoto } = readDescription(info.description);
+      const demo = sampleFor(row.slug, row.title, work.artist, photos.map(p => p.canvas_path), frame, framePhoto);
+      artwork = {
+        slug: row.slug, year: row.year, medium: info.medium,
+        dimensions: `${row.width_cm} × ${row.height_cm} cm`,
+        frame: [frame.material, frame.finish].filter(Boolean).join(" · "),
+        photo: demo && row.slug !== "static" ? `/images/frame-${row.slug}-preview.webp` : artworkUrl(photos[0].preview_path),
+      };
+    }
   }
   if (work && data.status !== work.status) {
     return Response.json({ error: "Availability changed" }, { status: 409 });
@@ -76,7 +96,7 @@ export async function POST(request: Request) {
 
   const choice = work ? data.choice ?? (work.status === "sold" ? "similar" : "availability") : null;
   const inserted = await service.from("enquiries").insert({
-    name, email, phone: phone || null, message, locale: resolveLanguage(data.language),
+    name, email, phone: phone || null, message, locale: language,
     work_id: work?.id ?? null,
     work_title: work?.title ?? null,
     artist_name: work?.artist ?? null,
@@ -99,6 +119,22 @@ export async function POST(request: Request) {
   if (inserted.error) {
     if (inserted.error.message.includes("Invalid enquiry")) return invalid();
     return unavailable();
+  }
+  if ((choice === "buy" || choice === "rent") && work) {
+    await deliverEnquiry({
+      language, artwork,
+      name, email, phone: phone || null, message, choice,
+      workTitle: work.title, artist: work.artist,
+      priceCents: choice === "buy" ? work.buy_cents : null,
+      ...(quote && {
+        months: quote.months,
+        discountPercent: quote.discountPercent,
+        monthlyCents: quote.monthlyCents,
+        totalCents: quote.totalCents,
+        savingsCents: quote.savingsCents,
+        preferredStart: data.startDate || null,
+      }),
+    }, new URL(request.url).origin);
   }
   revalidatePath("/admin", "layout");
   return Response.json({ ok: true }, { status: 201 });
