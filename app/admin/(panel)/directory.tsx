@@ -15,31 +15,30 @@ type Entry = {
   photo?: string;
 };
 
-export function Directory({ section, entries }: { section: "Works" | "Enquiries"; entries: Entry[] }) {
-  const works = section === "Works";
+export function Directory({ entries }: { entries: Entry[] }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("");
-  const statuses = works ? ["available", "rented", "sold", "draft"] : ["new", "contacted", "closed"];
+  const statuses = ["available", "rented", "sold", "draft"];
   const matches = entries.filter(row =>
     (!filter || row.status === filter || (filter === "draft" && row.detail === "Draft")) &&
     [row.title, row.subtitle, row.info].join(" ").toLowerCase().includes(query.trim().toLowerCase())
   );
-  const columns = works ? ["Artwork", "Artist", "Availability", "Visibility"] : ["Sender", "Artwork", "Inbox", "Received"];
+  const columns = ["Artwork", "Artist", "Availability", "Visibility"];
 
   return (
     <main>
       <div className="admin-bar">
-        <h1 className="display">{section}<Star /></h1>
-        {works && <Link className="pill solid" href="/admin/works/new"><Plus size={19} />New work</Link>}
+        <h1 className="display">Works<Star /></h1>
+        <Link className="pill solid" href="/admin/works/new"><Plus size={19} />New work</Link>
       </div>
       {!entries.length ? (
-        <p className="no-records">{works ? "No works yet. Add your first painting to get started." : "No enquiries yet."}</p>
+        <p className="no-records">No works yet. Add your first painting to get started.</p>
       ) : (
         <>
           <div className="directory-tools">
             <div className="admin-search">
               <Search size={18} />
-              <input aria-label={`Search ${section.toLowerCase()}`} placeholder={works ? "Title or artist" : "Name, email or artwork"}
+              <input aria-label="Search works" placeholder="Title or artist"
                 value={query} onChange={(event) => setQuery(event.target.value)} />
               {query && <button aria-label="Clear search" onClick={() => setQuery("")}><X size={17} /></button>}
             </div>
@@ -49,11 +48,11 @@ export function Directory({ section, entries }: { section: "Works" | "Enquiries"
             </select>
             <span role="status">{matches.length} of {entries.length}</span>
           </div>
-          <div className={works ? "directory works-index" : "directory inbox-index"}>
+          <div className="directory works-index">
             <div className="directory-row directory-head">{columns.map(text => <span key={text}>{text}</span>)}</div>
             {matches.map(row => (
               <Link key={row.href} href={row.href} className="directory-row">
-                {works && (row.photo ? <img src={row.photo} alt="" /> : <span className="photo-missing"><ImageOff size={19} /></span>)}
+                {row.photo ? <img src={row.photo} alt="" /> : <span className="photo-missing"><ImageOff size={19} /></span>}
                 <div className="entry-name"><strong>{row.title}</strong>{row.subtitle && <span>{row.subtitle}</span>}</div>
                 <span className="entry-info">{row.info}</span>
                 <div className="entry-status"><span className={`work-status ${row.status}`}>{row.status}<Brush /></span></div>
@@ -62,7 +61,7 @@ export function Directory({ section, entries }: { section: "Works" | "Enquiries"
               </Link>
             ))}
           </div>
-          {!matches.length && <div className="no-records">No matching {section.toLowerCase()}.
+          {!matches.length && <div className="no-records">No matching works.
             <button type="button" onClick={() => { setQuery(""); setFilter(""); }}>Clear filters</button>
           </div>}
         </>

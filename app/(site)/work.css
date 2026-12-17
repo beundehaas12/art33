@@ -49,7 +49,6 @@
 .thumbnails { display: flex; flex: 1; flex-wrap: wrap; min-width: 0; gap: 12px; padding: 5px; }
 .photo-thumb { flex: 0 0 min(72px, calc((100% - 36px) / 4)); min-width: 0; }
 .photo-thumb button { display: block; width: 100%; }
-.thumb-label { display: none; }
 .thumbnails button[aria-pressed=true] { outline: 1.5px solid var(--ink); outline-offset: 0; }
 
 /* Details */
@@ -106,9 +105,22 @@
   .work-nav { padding-block: 4px; }
   .work-nav > div { gap: 0; font-size: 13px; }
   .work-nav .back { min-height: 40px; }
-  .viewer-bar { display: block; margin-top: 0; }
+  .viewer-bar { display: block; margin: 10px calc(var(--gutter) - 4px) 0; }
   .viewer-bar .view-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .thumbnails { display: none; }
+  /* Four large previews share the row. Longer sets scroll within the strip. */
+  .thumbnails {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .photo-thumb { flex-basis: min(100px, calc((100% - 30px) / 4)); }
+  .thumbnails:has(.photo-thumb:nth-child(5)) .photo-thumb { flex-basis: min(100px, 25%); }
+  .photo-thumb button, .photo-thumb .artwork { border-radius: 3px; }
+  .thumbnails button[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .thumbnails button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
   /* Trim the empty wall around the demo frames only. Real photographs
      retain their full natural proportions. */
   .gallery .stage .artwork:not(.sample-corner) > .sample-stage { aspect-ratio: 1 / .94; display: grid; align-items: center; }

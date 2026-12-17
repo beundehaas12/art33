@@ -364,7 +364,7 @@ export async function saveQuestions(_state: { error: string } | null, formData: 
 
 const inbox = ["new", "contacted", "closed"];
 
-export async function saveEnquiry(_state: { error: string } | null, formData: FormData) {
+export async function saveEnquiry(formData: FormData) {
   await requireOwner();
   const id = field(formData, "id");
   const status = field(formData, "inbox_status");
@@ -373,17 +373,18 @@ export async function saveEnquiry(_state: { error: string } | null, formData: Fo
   const saved = await session.from("enquiries").update({
     inbox_status: status,
     owner_note: field(formData, "owner_note") || null,
-  }).eq("id", id);
+  }).eq("id", id).select("id").single();
   if (saved.error) return problem("Could not save the enquiry.");
   revalidatePath("/admin", "layout");
-  redirect(`/admin/enquiries/${id}`);
+  return { error: null };
 }
 
 export async function deleteEnquiry(formData: FormData) {
   await requireOwner();
   const id = field(formData, "id");
   const session = await createSessionClient();
-  await session.from("enquiries").delete().eq("id", id);
+  const removed = await session.from("enquiries").delete().eq("id", id).select("id").single();
+  if (removed.error) return problem("Could not delete the enquiry.");
   revalidatePath("/admin", "layout");
-  redirect("/admin/enquiries");
+  return { error: null };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { ChevronLeft, ChevronRight, Expand, ZoomIn, ZoomOut } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import { useLanguage } from "./language";
 import type { Painting } from "@/lib/collection";
 import type { Photo } from "@/lib/photography";
@@ -97,7 +97,7 @@ export function Gallery({ work }: { work: Painting }) {
           }}
           onMouseMove={event => { if (zoomed) positionZoom(event); }}
           onPointerDown={() => { swiped.current = false; }}>
-          <span className="circle">{full ? zoomed ? <ZoomOut size={18} /> : <ZoomIn size={18} /> : <Expand size={18} />}</span>
+          {!full && <span className="circle"><Expand size={18} /></span>}
         </button>
         {total > 1 && <>
           <button type="button" className="circle previous" aria-label={t.prev} onClick={() => step(-1)}><ChevronLeft size={21} /></button>
@@ -115,9 +115,8 @@ export function Gallery({ work }: { work: Painting }) {
           <div className="thumbnails" ref={thumbnails}>
             {photos.map((photo, i) => (
               <div className="photo-thumb" key={i}>
-                <button type="button" aria-label={label(photo,i)} title={label(photo,i)} aria-pressed={i === active} onClick={() => setIndex(i)}>
+                <button type="button" aria-label={label(photo,i)} aria-pressed={i === active} onClick={() => setIndex(i)}>
                   <Artwork photo={photo} alt="" preview />
-                  <span className="thumb-label">{label(photo,i)}</span>
                 </button>
               </div>
             ))}

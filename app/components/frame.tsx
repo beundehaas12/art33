@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, ArrowUpRight, Menu, Minus, Plus } from "lucide-react";
@@ -66,8 +66,19 @@ export function Frame({ children, year }: { children: ReactNode; year: string })
   const { legal } = useSiteData();
   const pathname = usePathname();
   const [panel, setPanel] = useState<Panel | null>(null);
+  const footer = useRef<HTMLElement>(null);
 
   useEffect(() => { setPanel(null); }, [pathname]);
+
+  useEffect(() => {
+    const element = footer.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      element.toggleAttribute("data-visible", entry.isIntersecting);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const close = () => setPanel(null);
   const navigation = (
@@ -96,7 +107,7 @@ export function Frame({ children, year }: { children: ReactNode; year: string })
           </div>
         </header>
         {children}
-        <footer className="site-footer">
+        <footer ref={footer} id="site-footer" className="site-footer">
           <div className="column bar">
             <Brand />
             <nav aria-label={t.footer}>{navigation}</nav>

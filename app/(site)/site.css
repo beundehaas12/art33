@@ -1,6 +1,9 @@
-html:has(.site-footer),
-body:has(.site-footer) {
-  background: var(--paper);
+/* Safari uses the same canvas colour behind the status and address bars.
+   Switch it only at the footer, leaving the page and its scroll untouched. */
+@media (max-width: 780px) {
+  html:has(.site-footer[data-visible]),
+  body:has(.site-footer[data-visible]) { background-color: var(--ink); }
+  [data-design=original] { background-color: var(--paper); }
 }
 
 /* Each band takes its height from the controls and text in it. */
