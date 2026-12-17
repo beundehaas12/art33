@@ -7,6 +7,7 @@ import { deliveryColumns, parseDelivery } from "@/lib/checkout";
 import { resolveLanguage } from "@/lib/i18n";
 import { rentalQuote, validDuration, validStartDate, type RentalPricing, type RoundApply, type RoundMode } from "@/lib/rental";
 import { roundApplies, roundModes } from "@/lib/rental";
+import { getCopy } from "@/lib/content";
 import { deliverEnquiry, type EnquiryMail } from "@/lib/enquiry-mail";
 
 export const runtime = "nodejs";
@@ -131,6 +132,7 @@ export async function POST(request: Request) {
     return unavailable();
   }
   if ((choice === "buy" || choice === "rent") && work && delivery && inserted.data?.id) {
+    const texts = await getCopy();
     await deliverEnquiry({
       id: inserted.data.id,
       language, artwork, delivery, deliveryMethod: delivery.method,
@@ -145,7 +147,7 @@ export async function POST(request: Request) {
         savingsCents: quote.savingsCents,
         preferredStart: data.startDate || null,
       }),
-    }, new URL(request.url).origin);
+    }, new URL(request.url).origin, texts[language], texts.en);
   }
   revalidatePath("/admin", "layout");
   return Response.json({ ok: true }, { status: 201 });

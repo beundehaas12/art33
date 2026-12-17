@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { copy } from "../lib/i18n.ts";
 import { deliverEnquiry, enquiryVariables, noticeVariables } from "../lib/enquiry-mail.ts";
+
+const text = (language = "en") => copy[language];
 
 const buy = {
   language: "en",
@@ -26,10 +29,10 @@ const rent = {
 };
 
 test("the published template distinguishes free pickup and a shipping quote", () => {
-  const pickup = enquiryVariables({ ...buy, artwork, deliveryMethod: "pickup" }, site);
+  const pickup = enquiryVariables({ ...buy, artwork, deliveryMethod: "pickup" }, site, text());
   assert.match(pickup.PROMISE, /Pickup is free/);
   assert.match(pickup.PROMISE, /48 hours/);
-  const shipping = enquiryVariables({ ...rent, deliveryMethod: "shipping" }, site);
+  const shipping = enquiryVariables({ ...rent, deliveryMethod: "shipping" }, site, text("nl"));
   assert.match(shipping.PROMISE, /offerte/);
   assert.match(shipping.TOTAL_LABEL, /excl. vervoer/);
   assert.match(shipping.TOTAL_PRICE, /351/);
@@ -40,27 +43,35 @@ test("the pasted HTML has a complete string variable set for every enquiry", () 
   const keys = new Set([...html.matchAll(/\{\{\{(\w+)\}\}\}/g)].map(match => match[1]));
   for (const language of ["nl", "en"]) {
     for (const request of [buy, rent]) {
-      const variables = enquiryVariables({ ...request, language, artwork }, site);
+      const variables = enquiryVariables({ ...request, language, artwork }, site, text(language));
       assert.deepEqual(new Set(Object.keys(variables)), keys);
       assert.ok(Object.values(variables).every(value => typeof value === "string" && value));
       assert.equal(variables.ARTWORK_URL, artwork.photo);
       assert.equal(variables.WORK_URL, site + "/work/static");
       assert.match(variables.PROMISE, language === "nl" ? /binnen 48 uur/ : /within 48 hours/);
+      assert.match(variables.INTRO, language === "nl" ? /Hoi Ada,<br>We hebben/ : /Hi Ada,<br>We’ve received/);
     }
   }
 });
 
 test("the confirmation uses the quoted rent, savings and preferred start", () => {
-  const values = enquiryVariables(rent, site);
+  const values = enquiryVariables(rent, site, text("nl"));
   assert.equal(values.VALUE_1, "6 maanden");
   assert.equal(values.VALUE_2, "1 maart 2027");
   assert.match(values.VALUE_3, /10% · je bespaart €\s?39/);
   assert.match(values.VALUE_4, /€\s?58,50/);
   assert.match(values.TOTAL_PRICE, /€\s?351/);
-  const single = enquiryVariables({ ...rent, months: 1, preferredStart: null, discountPercent: 0, savingsCents: 0 }, site);
+  const single = enquiryVariables({ ...rent, months: 1, preferredStart: null, discountPercent: 0, savingsCents: 0 }, site, text("nl"));
   assert.equal(single.VALUE_1, "1 maand");
   assert.equal(single.VALUE_2, "In overleg");
   assert.equal(single.VALUE_3, "0%");
+});
+
+test("saved email text replaces the confirmation sentences", () => {
+  const custom = { ...text(), mailGreeting: "Hello {name},", mailIntroBuy: "Your request for {work} is in." };
+  const values = enquiryVariables({ ...buy, artwork, workTitle: "Pink <Noise>" }, site, custom);
+  assert.equal(values.INTRO, "Hello Ada,<br>Your request for Pink &lt;Noise&gt; is in.");
+  assert.equal(values.SUBJECT_LINE, "We received your request for Pink &lt;Noise&gt;");
 });
 
 test("the gallery notice fills every variable in its template", () => {
@@ -71,7 +82,7 @@ test("the gallery notice fills every variable in its template", () => {
     delivery: { method: "shipping", address: {
       street: "Keizersgracht 1", extra: "", postcode: "1015 CJ", city: "Amsterdam", country: "NL",
     } },
-  }, site);
+  }, site, text());
   assert.deepEqual(new Set(Object.keys(notice)), keys);
   assert.ok(Object.values(notice).every(value => typeof value === "string" && value));
   assert.equal(notice.VISITOR_PHONE, "Not given");
@@ -90,7 +101,7 @@ test("a buy or rent enquiry sends the visitor confirmation and the gallery notic
   const original = process.env;
   process.env = { ...original, RESEND_API_KEY: "test", GALLERY_EMAIL: "gallery@example.com" };
   t.after(() => { process.env = original; });
-  await deliverEnquiry({ ...rent, id: "enq-1", deliveryMethod: "pickup" }, site);
+  await deliverEnquiry({ ...rent, id: "enq-1", deliveryMethod: "pickup" }, site, text("nl"), text());
   assert.equal(messages.length, 2);
   assert.equal(messages[0].template.id, "enquiry-confirmation");
   assert.equal(messages[0].to[0], rent.email);

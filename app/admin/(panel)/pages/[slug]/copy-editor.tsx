@@ -13,7 +13,7 @@ export function CopyEditor({ slug, fields }: {
   return (
     <form className="copy-form" action={action}>
       <input type="hidden" name="slug" value={slug} />
-      <p>Saving updates the site immediately.{fields.some(field => field.key === "story") ? " Leave a blank line between paragraphs." : ""}</p>
+      <p>Saving updates the site immediately.{fields.some(field => field.key === "story") ? " Leave a blank line between paragraphs." : ""}{slug === "emails" ? " Words in braces, such as {name} and {work}, are filled in for each request. The greeting keeps its line break. The confirmation follows the visitor’s language. The gallery notice uses the English column." : ""}</p>
       <div className="copy-grid">
         <div className="copy-row head" aria-hidden="true">
           <span>Field</span><span>Nederlands</span><span>English</span>
