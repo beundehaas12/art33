@@ -104,14 +104,16 @@ export function enquiryVariables(enquiry: EnquiryMail, site: string, text: MailT
   const renting = enquiry.choice === "rent";
   const price = (cents: number) => euros(cents, enquiry.language);
   const frame = art.frame || text.mailFrameFallback;
-  const first = enquiry.name.split(/\s+/)[0] ?? "";
-  const name = /^[\p{L}\p{M}’'-]{1,40}$/u.test(first) ? first : "";
-  const greeting = fill(text.mailGreeting, { name });
-  const body = fill(renting ? text.mailIntroRent : text.mailIntroBuy, { work: enquiry.workTitle });
+  const first = enquiry.name.trim().split(/\s+/)[0] ?? "";
+  const given = /^[\p{L}\p{M}’'-]{1,40}$/u.test(first) ? first : enquiry.name.trim();
+  const greeting = fill(text.mailGreeting.replace(/\{name\}/g, ""), {}).replace(/,\s*$/, "").trim();
+  const intro = fill(renting ? text.mailIntroRent : text.mailIntroBuy, { work: enquiry.workTitle });
   const promise = text.mailPromise.trim();
   const shipping = enquiry.deliveryMethod === "shipping";
-  const intro = greeting && body ? `${greeting}<br>${body}` : greeting || body;
-  if (!intro || !promise) return null;
+  const deliveryNote = (shipping ? text.mailShipping : text.mailPickup).trim();
+  const payment = text.mailPayment.trim();
+  const givenName = fill("{name}", { name: given });
+  if (!greeting || !givenName || !intro || !promise || !deliveryNote || !payment) return null;
   const common = {
     LANGUAGE: enquiry.language,
     SUBJECT_LINE: fill(text.mailSubject, { work: enquiry.workTitle }),
@@ -120,10 +122,12 @@ export function enquiryVariables(enquiry: EnquiryMail, site: string, text: MailT
     LOGO_URL: site + "/email/art33.png",
     HEADING_URL: site + "/email/thanks-" + enquiry.language + ".png",
     HEADING: text.mailHeading,
+    GREETING: greeting,
+    GIVEN_NAME: givenName,
     INTRO: intro,
-    PROMISE: enquiry.deliveryMethod
-      ? [promise, shipping ? text.mailShipping : text.mailPickup, text.mailPayment].join(" ")
-      : promise,
+    PROMISE: promise,
+    DELIVERY_NOTE: deliveryNote,
+    PAYMENT: payment,
     ARTWORK_URL: art.photo.startsWith("/") ? site + art.photo : art.photo,
     WORK_URL: site + "/work/" + encodeURIComponent(art.slug),
     WORK_TITLE: enquiry.workTitle,

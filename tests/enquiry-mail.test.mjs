@@ -30,10 +30,12 @@ const rent = {
 
 test("the published template distinguishes free pickup and a shipping quote", () => {
   const pickup = enquiryVariables({ ...buy, artwork, deliveryMethod: "pickup" }, site, text());
-  assert.match(pickup.PROMISE, /Pickup is free/);
+  assert.match(pickup.DELIVERY_NOTE, /Pickup is free/);
   assert.match(pickup.PROMISE, /48 hours/);
+  assert.equal(pickup.GREETING, "Hi");
+  assert.equal(pickup.GIVEN_NAME, "Ada");
   const shipping = enquiryVariables({ ...rent, deliveryMethod: "shipping" }, site, text("nl"));
-  assert.match(shipping.PROMISE, /offerte/);
+  assert.match(shipping.DELIVERY_NOTE, /offerte/);
   assert.match(shipping.TOTAL_LABEL, /excl. vervoer/);
   assert.match(shipping.TOTAL_PRICE, /351/);
 });
@@ -49,7 +51,10 @@ test("the pasted HTML has a complete string variable set for every enquiry", () 
       assert.equal(variables.ARTWORK_URL, artwork.photo);
       assert.equal(variables.WORK_URL, site + "/work/static");
       assert.match(variables.PROMISE, language === "nl" ? /binnen 48 uur/ : /within 48 hours/);
-      assert.match(variables.INTRO, language === "nl" ? /Hoi Ada,<br>We hebben/ : /Hi Ada,<br>We’ve received/);
+      assert.equal(variables.GREETING, language === "nl" ? "Hoi" : "Hi");
+      assert.equal(variables.GIVEN_NAME, "Ada");
+      assert.match(variables.INTRO, language === "nl" ? /^We hebben/ : /^We’ve received/);
+      assert.match(variables.PAYMENT, language === "nl" ? /betaling/ : /payment/);
     }
   }
 });
@@ -70,7 +75,9 @@ test("the confirmation uses the quoted rent, savings and preferred start", () =>
 test("saved email text replaces the confirmation sentences", () => {
   const custom = { ...text(), mailGreeting: "Hello {name},", mailIntroBuy: "Your request for {work} is in." };
   const values = enquiryVariables({ ...buy, artwork, workTitle: "Pink <Noise>" }, site, custom);
-  assert.equal(values.INTRO, "Hello Ada,<br>Your request for Pink &lt;Noise&gt; is in.");
+  assert.equal(values.GREETING, "Hello");
+  assert.equal(values.GIVEN_NAME, "Ada");
+  assert.equal(values.INTRO, "Your request for Pink &lt;Noise&gt; is in.");
   assert.equal(values.SUBJECT_LINE, "We received your request for Pink &lt;Noise&gt;");
 });
 
