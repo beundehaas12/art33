@@ -125,14 +125,15 @@ export async function POST(request: Request) {
       round_mode: quote.roundMode,
       round_apply: quote.roundApply,
     }),
-  });
+  }).select("id").single();
   if (inserted.error) {
     if (inserted.error.message.includes("Invalid enquiry")) return invalid();
     return unavailable();
   }
-  if ((choice === "buy" || choice === "rent") && work && delivery) {
+  if ((choice === "buy" || choice === "rent") && work && delivery && inserted.data?.id) {
     await deliverEnquiry({
-      language, artwork, deliveryMethod: delivery.method,
+      id: inserted.data.id,
+      language, artwork, delivery, deliveryMethod: delivery.method,
       name, email, phone: phone || null, message, choice,
       workTitle: work.title, artist: work.artist,
       priceCents: choice === "buy" ? work.buy_cents : null,

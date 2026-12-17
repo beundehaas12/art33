@@ -2,12 +2,14 @@ import type { Language } from "./i18n";
 import type { Delivery } from "./checkout";
 
 export type EnquiryMail = {
+  id?: string;
   language: Language;
   name: string;
   email: string;
   phone: string | null;
   message: string;
   choice: "buy" | "rent";
+  delivery?: Delivery;
   deliveryMethod?: Delivery["method"];
   workTitle: string;
   artist: string;
@@ -141,6 +143,39 @@ export function enquiryVariables(enquiry: EnquiryMail, site: string) {
   };
 }
 
+// The gallery notice is English. The visitor confirmation keeps the site language.
+export function noticeVariables(enquiry: EnquiryMail, site: string) {
+  const art = enquiry.artwork;
+  const visitor = enquiryVariables({ ...enquiry, language: "en" }, site);
+  if (!art || !enquiry.id || !visitor) return null;
+  const renting = enquiry.choice === "rent";
+  const address = enquiry.delivery?.method === "shipping" ? enquiry.delivery.address : null;
+  const region = address ? new Intl.DisplayNames("en", { type: "region" }).of(address.country) || address.country : "";
+  const delivery = address
+    ? [address.street, address.extra, `${address.postcode} ${address.city}`, region].filter(Boolean).join(", ")
+    : enquiry.deliveryMethod === "shipping" ? "Shipping" : "Pickup";
+  return {
+    SUBJECT_LINE: `New enquiry: ${enquiry.workTitle}`,
+    PREVIEW_TEXT: `${enquiry.name} sent a request to ${renting ? "rent" : "buy"} ${enquiry.workTitle}.`,
+    LOGO_URL: visitor.LOGO_URL,
+    ADMIN_URL: `${site}/admin/enquiries?open=${encodeURIComponent(enquiry.id)}`,
+    REQUEST_TYPE: renting ? "Rent" : "Buy",
+    INTRO: `${enquiry.name} sent a request to ${renting ? "rent" : "buy"} ${enquiry.workTitle}.`,
+    ARTWORK_URL: visitor.ARTWORK_URL,
+    WORK_URL: visitor.WORK_URL,
+    WORK_TITLE: visitor.WORK_TITLE,
+    ARTIST: visitor.ARTIST,
+    ART_INFO: [art.year, art.medium, art.dimensions].filter(Boolean).join(" · ") || "Hand-painted original",
+    VISITOR_NAME: enquiry.name,
+    VISITOR_EMAIL: enquiry.email,
+    VISITOR_PHONE: enquiry.phone?.trim() || "Not given",
+    DELIVERY: delivery,
+    TOTAL_LABEL: visitor.TOTAL_LABEL,
+    TOTAL_PRICE: visitor.TOTAL_PRICE,
+    NOTE: enquiry.message.trim() || "No message",
+  };
+}
+
 async function post(key: string, body: Record<string, unknown>) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -168,15 +203,23 @@ export async function deliverEnquiry(enquiry: EnquiryMail, site: string) {
     return;
   }
   const from = process.env.RESEND_FROM || "ART33 <onboarding@resend.dev>";
-  try {
-    await post(key, {
-      from,
-      to: [enquiry.email],
-      reply_to: gallery,
-      subject: variables.SUBJECT_LINE,
-      template: { id: "enquiry-confirmation", variables },
-    });
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : "Enquiry email failed.");
+  const notice = noticeVariables(enquiry, origin);
+  const messages = [
+    { to: enquiry.email, replyTo: gallery, id: "enquiry-confirmation", variables },
+    ...(notice ? [{ to: gallery, replyTo: enquiry.email, id: "enquiry-notification", variables: notice }] : []),
+  ];
+  if (!notice) console.error("Enquiry notification was not sent.");
+  for (const message of messages) {
+    try {
+      await post(key, {
+        from,
+        to: [message.to],
+        reply_to: message.replyTo,
+        subject: message.variables.SUBJECT_LINE,
+        template: { id: message.id, variables: message.variables },
+      });
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : "Enquiry email failed.");
+    }
   }
 }

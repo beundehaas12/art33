@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { deliverEnquiry, enquiryVariables } from "../lib/enquiry-mail.ts";
+import { deliverEnquiry, enquiryVariables, noticeVariables } from "../lib/enquiry-mail.ts";
 
 const buy = {
   language: "en",
@@ -63,7 +63,25 @@ test("the confirmation uses the quoted rent, savings and preferred start", () =>
   assert.equal(single.VALUE_3, "0%");
 });
 
-test("a buy or rent enquiry sends only the published template", async t => {
+test("the gallery notice fills every variable in its template", () => {
+  const html = readFileSync(new URL("../emails/enquiry-notification.html", import.meta.url), "utf8");
+  const keys = new Set([...html.matchAll(/\{\{\{(\w+)\}\}\}/g)].map(match => match[1]));
+  const notice = noticeVariables({
+    ...buy, artwork, id: "enq-1", phone: null, message: "  ",
+    delivery: { method: "shipping", address: {
+      street: "Keizersgracht 1", extra: "", postcode: "1015 CJ", city: "Amsterdam", country: "NL",
+    } },
+  }, site);
+  assert.deepEqual(new Set(Object.keys(notice)), keys);
+  assert.ok(Object.values(notice).every(value => typeof value === "string" && value));
+  assert.equal(notice.VISITOR_PHONE, "Not given");
+  assert.equal(notice.NOTE, "No message");
+  assert.equal(notice.DELIVERY, "Keizersgracht 1, 1015 CJ Amsterdam, Netherlands");
+  assert.equal(notice.ADMIN_URL, site + "/admin/enquiries?open=enq-1");
+  assert.equal(notice.REQUEST_TYPE, "Buy");
+});
+
+test("a buy or rent enquiry sends the visitor confirmation and the gallery notice", async t => {
   const messages = [];
   t.mock.method(globalThis, "fetch", async (_, init) => {
     messages.push(JSON.parse(init.body));
@@ -72,10 +90,15 @@ test("a buy or rent enquiry sends only the published template", async t => {
   const original = process.env;
   process.env = { ...original, RESEND_API_KEY: "test", GALLERY_EMAIL: "gallery@example.com" };
   t.after(() => { process.env = original; });
-  await deliverEnquiry(rent, site);
-  assert.equal(messages.length, 1);
+  await deliverEnquiry({ ...rent, id: "enq-1", deliveryMethod: "pickup" }, site);
+  assert.equal(messages.length, 2);
   assert.equal(messages[0].template.id, "enquiry-confirmation");
   assert.equal(messages[0].to[0], rent.email);
+  assert.equal(messages[1].template.id, "enquiry-notification");
+  assert.equal(messages[1].to[0], "gallery@example.com");
+  assert.equal(messages[1].reply_to, rent.email);
+  assert.equal(messages[1].template.variables.DELIVERY, "Pickup");
+  assert.equal(messages[1].template.variables.ADMIN_URL, site + "/admin/enquiries?open=enq-1");
   assert.equal(messages[0].template.variables.ARTWORK_URL, artwork.photo);
   assert.equal(messages[0].template.variables.LOGO_URL, site + "/email/art33.png");
   assert.equal(messages[0].template.variables.HEADING_URL, site + "/email/thanks-nl.png");
