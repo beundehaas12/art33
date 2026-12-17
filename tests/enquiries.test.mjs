@@ -2,21 +2,21 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { defaultFilters, enquiryType, filterEnquiries, typeLabels } from "../lib/enquiries.ts";
 
-const choices = ["buy", "rent", null, "availability", "similar"];
+const choices = ["buy", "rent", "availability", "similar"];
 const messages = choices.map((choice, i) => ({
   type: enquiryType(choice),
   status: i % 2 === 0 ? "new" : "closed",
   name: "Sender " + i,
   email: i + "@example.test",
-  artwork: choice ? "Blue sky" : null,
-  artist: choice ? "Eva" : null,
-  message: choice ? "" : "Can you deliver to Delft?",
+  artwork: "Blue sky",
+  artist: "Eva",
+  message: choice === "similar" ? "Can you deliver to Delft?" : "",
 }));
 
 test("enquiries use the original request for both their badge and category", () => {
-  assert.deepEqual(messages.map(row => typeLabels[row.type]), ["Buy", "Rent", "Contact", "Availability", "Similar works"]);
+  assert.deepEqual(messages.map(row => typeLabels[row.type]), ["Buy", "Rent", "Availability", "Similar works"]);
   const { counts } = filterEnquiries(messages, defaultFilters);
-  assert.deepEqual(counts, { all: 5, buy: 1, rent: 1, contact: 1, availability: 1, similar: 1 });
+  assert.deepEqual(counts, { all: 4, buy: 1, rent: 1, availability: 1, similar: 1 });
   for (const row of messages) {
     assert.deepEqual(filterEnquiries(messages, { ...defaultFilters, type: row.type }).matches, [row]);
   }
@@ -25,8 +25,8 @@ test("enquiries use the original request for both their badge and category", () 
 test("segment counts respect status and search even when the selected category is empty", () => {
   const { counts, matches } = filterEnquiries(messages, { ...defaultFilters, type: "rent", status: "new", query: " SKY " });
   assert.deepEqual(matches, []);
-  assert.deepEqual(counts, { all: 2, buy: 1, rent: 0, contact: 0, availability: 0, similar: 1 });
-  assert.deepEqual(filterEnquiries(messages, { ...defaultFilters, query: "delft" }).matches, [messages[2]]);
+  assert.deepEqual(counts, { all: 2, buy: 1, rent: 0, availability: 1, similar: 0 });
+  assert.deepEqual(filterEnquiries(messages, { ...defaultFilters, query: "delft" }).matches, [messages[3]]);
 });
 
 test("search matches the shipping address", () => {

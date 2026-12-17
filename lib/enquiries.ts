@@ -1,16 +1,15 @@
-export const enquiryTypes = ["buy", "rent", "contact", "availability", "similar"] as const;
+export const enquiryTypes = ["buy", "rent", "availability", "similar"] as const;
 export type EnquiryType = typeof enquiryTypes[number];
 export const typeLabels = {
   all: "All",
   buy: "Buy",
   rent: "Rent",
-  contact: "Contact",
   availability: "Availability",
   similar: "Similar works",
 };
 
-export function enquiryType(choice: string | null): EnquiryType {
-  return enquiryTypes.find(type => type === choice) ?? "contact";
+export function enquiryType(choice: string | null): EnquiryType | null {
+  return enquiryTypes.find(type => type === choice) ?? null;
 }
 
 export type InboxFilters = {
@@ -36,7 +35,7 @@ type Searchable = {
 export function filterEnquiries<T extends Searchable>(entries: T[], filters: InboxFilters) {
   const { type, status, oldestFirst } = filters;
   const query = filters.query.trim().toLowerCase();
-  const counts = { all: 0, buy: 0, rent: 0, contact: 0, availability: 0, similar: 0 };
+  const counts = { all: 0, buy: 0, rent: 0, availability: 0, similar: 0 };
   // Counts describe the results available in each segment with the other filters applied.
   const matches = entries.filter(row => {
     if (status && status !== row.status) return false;

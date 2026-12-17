@@ -8,7 +8,7 @@ import { resolveLanguage } from "@/lib/i18n";
 import { rentalQuote, validDuration, validStartDate, type RentalPricing, type RoundApply, type RoundMode } from "@/lib/rental";
 import { roundApplies, roundModes } from "@/lib/rental";
 import { getCopy } from "@/lib/content";
-import { deliverEnquiry, type EnquiryMail } from "@/lib/enquiry-mail";
+import { deliverContact, deliverEnquiry, type EnquiryMail } from "@/lib/enquiry-mail";
 
 export const runtime = "nodejs";
 
@@ -98,6 +98,12 @@ export async function POST(request: Request) {
     quote = rentalQuote(work.rent_monthly_cents / 100, data.months, tiers.data.map((tier) => ({
       months: tier.min_months, discount: tier.discount_percent,
     })), rule);
+  }
+
+  if (!work) {
+    const sent = await deliverContact({ name, email, phone: phone || null, message }, new URL(request.url).origin);
+    if (!sent) return unavailable();
+    return Response.json({ ok: true }, { status: 201 });
   }
 
   // The client echoes the reviewed subtotal. Only the server's quote is stored.

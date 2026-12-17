@@ -224,6 +224,45 @@ async function post(key: string, body: Record<string, unknown>) {
   throw new Error(message);
 }
 
+function escapeText(value: string) {
+  return value.replace(/[&<>]/g, (char) => char === "&" ? "&amp;" : char === "<" ? "&lt;" : "&gt;");
+}
+
+export async function deliverContact(message: {
+  name: string;
+  email: string;
+  phone: string | null;
+  message: string;
+}, site: string) {
+  const key = process.env.RESEND_API_KEY;
+  const gallery = process.env.GALLERY_EMAIL;
+  const body = message.message.trim();
+  if (!key || !gallery || !body) return false;
+  const preview = body.length > 120 ? body.slice(0, 117).trimEnd() + "…" : body;
+  const variables = {
+    SUBJECT_LINE: `New message from ${message.name}`,
+    PREVIEW_TEXT: preview,
+    LOGO_URL: site.replace(/\/+$/, "") + "/email/art33.png",
+    VISITOR_NAME: escapeText(message.name),
+    VISITOR_EMAIL: message.email,
+    VISITOR_PHONE: escapeText(message.phone?.trim() || "Not given"),
+    MESSAGE: escapeText(body),
+  };
+  try {
+    await post(key, {
+      from: process.env.RESEND_FROM || "ART33 <onboarding@resend.dev>",
+      to: [gallery],
+      reply_to: message.email,
+      subject: variables.SUBJECT_LINE,
+      template: { id: "contact-notification", variables },
+    });
+    return true;
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "Contact email failed.");
+    return false;
+  }
+}
+
 export async function deliverEnquiry(enquiry: EnquiryMail, site: string, visitorText: MailText, noticeText: MailText) {
   const key = process.env.RESEND_API_KEY;
   const gallery = process.env.GALLERY_EMAIL;

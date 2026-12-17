@@ -19,10 +19,11 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
     .order("created_at", { ascending: false });
   if (error) return <p className="error" role="alert">Couldn’t load enquiries. Refresh to try again.</p>;
 
-  return <Inbox key={open} initialOpen={open} entries={data.map(row => {
+  return <Inbox key={open} initialOpen={open} entries={data.flatMap(row => {
+    const type = enquiryType(row.choice);
+    if (!type) return [];
     const work = Array.isArray(row.works) ? row.works[0] : row.works;
     const photo = orderedImages(work?.work_images)[0];
-    const type = enquiryType(row.choice);
     const delivery = deliveryFromRow(row);
     const message = row.message;
     const received = new Date(row.created_at);
@@ -46,7 +47,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
       facts.push(["Delivery", shipping ? "Shipping · quote needed" : "Free pickup"]);
       if (shipping) facts.push(["Shipping address", addressLines(delivery.address, "en")]);
     }
-    return {
+    return [{
       id: row.id, name: row.name, email: row.email, status: row.inbox_status,
       phone: row.phone, language: row.locale === "nl" ? "Dutch" : "English",
       note: row.owner_note ?? "", workStatus: row.work_status, facts,
@@ -54,6 +55,6 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
       address: delivery?.method === "shipping" ? `${addressLines(delivery.address, "en")} ${delivery.address.country}` : null,
       photo: photo && artworkUrl(photo.preview_path), type, summary,
       received: row.created_at, date: date.format(received), time: time.format(received),
-    };
+    }];
   })} />;
 }
