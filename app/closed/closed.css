@@ -12,7 +12,7 @@ body:has(.opening),
   min-height: 100svh;
   overflow-wrap: anywhere;
 }
-.opening header, .opening footer, .opening-actions, .opening-access, .opening footer a {
+.opening header, .opening footer, .opening-actions, .opening-access {
   display: flex;
   align-items: center;
 }
@@ -20,10 +20,10 @@ body:has(.opening),
 .opening header { padding-block: clamp(20px, 3.2svh, 36px); }
 .opening .brand { height: auto; }
 .opening-actions { gap: clamp(12px, 2vw, 30px); }
-.opening-access, .opening footer a { min-height: 44px; gap: 8px; font-size: 15px; font-weight: 630; }
+.opening-access { min-height: 44px; gap: 8px; font-size: 15px; font-weight: 630; }
 .opening .language-toggle { border-color: transparent; padding-inline: 5px; gap: 6px; }
 .opening .language-toggle:hover { background: white; }
-.opening-access:hover, .opening footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.opening-access:hover { text-decoration: underline; text-underline-offset: 4px; }
 .opening main {
   display: flex;
   flex: 1;
@@ -77,7 +77,7 @@ body:has(.opening),
   .opening header { padding-block: 14px; }
   .opening .brand { width: clamp(76px, 24vw, 98px); }
   .opening .language-toggle { font-size: 13px; }
-  .opening-access, .opening footer a { font-size: 14px; gap: 5px; }
+  .opening-access { font-size: 14px; gap: 5px; }
   .opening footer small { font-size: 12px; }
   .opening h1 { margin-bottom: 32px; }
   .opening main p { max-width: 34ch; }

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
 import { getCopy } from "@/lib/content";
 import { getLanguage } from "@/lib/language-server";
-import { galleryAddress } from "@/lib/contact";
 import { LanguageSwitch } from "../components/language";
 import { Brush, Star } from "../components/marks";
 import { Access } from "./access";
@@ -18,7 +16,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ClosedPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const t = (await getCopy())[await getLanguage()];
-  const email = galleryAddress(process.env.GALLERY_EMAIL);
   const year = new Intl.DateTimeFormat("nl-NL", { year: "numeric", timeZone: "Europe/Amsterdam" }).format(new Date());
   const split = t.openingTitle.lastIndexOf(" ");
 
@@ -42,7 +39,6 @@ export default async function ClosedPage({ searchParams }: { searchParams: Promi
       </main>
       <footer>
         <small>© {year} {t.copyrightHolder}</small>
-        {email && <a href={`mailto:${email}`}>{t.contact} <ArrowUpRight size={17} /></a>}
       </footer>
     </div>
   );
