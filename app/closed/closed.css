@@ -1,22 +1,16 @@
+html:has(.opening),
+body:has(.opening),
+.opening {
+  background-color: var(--paper);
+}
 .opening {
   --content-width: 88rem;
   --gutter: clamp(20px, 4vw, 72px);
   position: relative;
-  background-color: var(--paper);
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  isolation: isolate;
   overflow-wrap: anywhere;
-}
-.opening::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("/grain.svg");
-  opacity: .09;
-  pointer-events: none;
-  z-index: -1;
 }
 .opening header, .opening footer, .opening-actions, .opening-access, .opening footer a {
   display: flex;
