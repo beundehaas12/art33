@@ -51,20 +51,68 @@
 .photo-thumb button { display: block; width: 100%; }
 .thumbnails button[aria-pressed=true] { outline: 1.5px solid var(--ink); outline-offset: 0; }
 
-/* Details */
-.work-info { overflow-wrap: anywhere; }
-.availability { padding: 2px 0 7px; }
-.work-info h1 { margin: 15px 0 12px; font-size: clamp(58px, 5.4vw, 88px); line-height: 1.07; text-wrap: balance; }
-.artist { font-size: clamp(18px, 1.45vw, 22px); font-weight: 650; }
-.artist span { font-size: .88em; color: var(--muted); font-weight: 450; }
-.work-spec { margin: 4px 0 12px; font-size: 16px; color: var(--muted); }
-.framing-intro { font-weight: 580; font-size: 15px; margin-bottom: 24px; }
-.description { max-width: 65ch; font-size: clamp(16px, 1.14vw, 18px); line-height: 1.58; letter-spacing: -.015em; margin: 24px 0; color: #46453f; }
-.work-info dl { margin: 22px 0 30px; border-block: 1px solid var(--line); padding: 18px 0; }
-.work-info dl div { display: flex; align-items: baseline; gap: 12px; font-size: 15px; line-height: 1.5; }
-.work-info dl div + div { margin-top: 8px; }
-.work-info dt { width: 86px; flex: none; color: var(--muted); }
-.work-info dd { font-weight: 530; }
+/* Artwork, provenance and purchase options */
+.work-info {
+  container: work-info / inline-size;
+  overflow-wrap: anywhere;
+  --section-gap: clamp(20px, 1.8vw, 30px);
+}
+.work-kicker { display: flex; gap: 9px; align-items: center; padding-bottom: 6px; font-size: 14px; font-weight: 580; text-wrap: balance; }
+.work-kicker .star { flex: none; width: 21px; }
+.work-info h1 {
+  margin: clamp(15px, 3cqi, 21px) 0 11px;
+  font-size: clamp(42px, 12cqi, 82px);
+  line-height: 1.07;
+  text-wrap: balance;
+}
+.work-heading .artist { font-size: clamp(18px, 3.6cqi, 23px); }
+.work-heading .artist strong { font-weight: 680; letter-spacing: -.04em; }
+.work-heading .artist span { font-size: .82em; color: var(--muted); }
+.work-heading .artist span::before { content: "·"; padding-inline: 8px 13px; }
+.work-story {
+  margin: clamp(14px, 3cqi, 22px) 0 var(--section-gap);
+  font-size: clamp(16px, 2.8cqi, 18px);
+  line-height: 1.55;
+  letter-spacing: -.017em;
+  color: #46453f;
+  text-wrap: pretty;
+}
+.work-offer { border-top: 1px solid var(--line); padding-top: calc(var(--section-gap) - 5px); }
+.offer-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.offer-heading h2, .work-facts h2 { font-size: clamp(20px, 4cqi, 25px); letter-spacing: -.047em; font-weight: 690; }
+.offer-heading h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px .65em; }
+.offer-heading .work-status { font-size: clamp(15px, 2.8cqi, 17px); }
+.work-facts { margin-top: calc(var(--section-gap) + 10px); }
+.work-facts dl {
+  margin-block: 14px 18px;
+  font-size: clamp(16px, 2.8cqi, 17px);
+  line-height: 1.5;
+}
+.work-facts dl > div {
+  display: grid;
+  grid-template-columns: clamp(6.25rem, 32%, 10rem) minmax(0, 1fr);
+  column-gap: 8px;
+  padding-block: 9px;
+  border-top: 1px solid var(--line);
+}
+.work-facts dt { color: #585750; text-wrap: balance; }
+.work-facts dd { font-weight: 590; letter-spacing: -.02em; text-wrap: pretty; }
+.work-frame {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: #efeee9;
+  border-radius: 6px;
+  text-align: left;
+}
+.work-frame svg { flex: none; }
+.work-frame strong { font-size: clamp(16px, 2.8cqi, 17px); font-weight: 640; letter-spacing: -.026em; }
+.work-frame svg:last-child { margin-left: auto; }
+.work-frame:hover strong, .work-offer .help:hover { text-decoration: underline; text-underline-offset: 3px; }
+.work-offer .help { gap: 6px; min-height: 38px; font-size: 14px; }
+.work-offer > p { line-height: 1.55; color: #46453f; }
 .work-info fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
 .choice { padding: 16px 18px; border: 1px solid #cccac3; border-radius: 6px; cursor: pointer; display: grid; align-items: center; gap: 6px; grid-template-columns: 1fr auto; }
 .choice:has(input:checked) { background: white; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
@@ -74,19 +122,12 @@
 .choice strong { grid-column: span 2; font-size: 23px; letter-spacing: -.04em; font-weight: 680; }
 .choice small { font-size: 14px; font-weight: 480; color: var(--muted); letter-spacing: -.025em; }
 .enquire, .enquiry form .pill { margin-top: 18px; width: 100%; min-height: 54px; font-size: 17px; white-space: normal; }
-.help { margin: 18px auto 0; font-size: 14px; }
-.availability .work-status { font-size: 18px; }
-.frame-link { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; margin-top: 2px; }
-.frame-link:hover { color: var(--ink); }
 @media (hover: hover) {
   .work-nav > div a:hover { background: #eeece7; }
   .choice:hover { border-color: var(--ink); }
 }
 @media (max-width: 970px) {
   .work-page .work-layout { grid-template-columns: repeat(2,minmax(0, 1fr)); gap: 4%; }
-  .work-info h1 { font-size: 5.7vw; }
-  .work-info dl { margin: 18px 0 24px; padding: 14px 0; }
-  .description { margin: 16px 0; }
   .choice { padding: 12px; }
   .view-name { font-size: 13px; }
   .viewer-bar { gap: 10px; }
@@ -101,7 +142,6 @@
   .work-page.column { padding-inline: 0; }
   .work-page :is(.work-nav, .work-info) { margin-inline: var(--gutter); }
   .work-page .work-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .work-info h1 { font-size: clamp(44px, 11vw, 66px); margin-block: 8px 10px; }
   .work-nav { padding-block: 4px; }
   .work-nav > div { gap: 0; font-size: 13px; }
   .work-nav .back { min-height: 40px; }
@@ -126,17 +166,28 @@
   .gallery .stage .artwork:not(.sample-corner) > .sample-stage { aspect-ratio: 1 / .94; display: grid; align-items: center; }
   .gallery .stage .sample-shadow { min-height: 0; }
   .work-info fieldset { gap: 12px; }
-  .artist { font-size: 18px; }
-  .framing-intro { font-size: 14px; margin-bottom: 18px; }
 }
 @media (max-width: 395px) {
   .choice small { font-size: 12px; }
   .choice strong { font-size: 20px; }
-  .work-info dl div { font-size: 14px; }
 }
 @media (max-width: 355px) {
   .work-nav .back { font-size: 13px; gap: 5px; }
   .choice { padding: 10px; }
+}
+
+@container work-info (max-width: 430px) {
+  .work-kicker { font-size: 13px; gap: 6px; }
+  .work-kicker .star { width: 17px; }
+  .work-heading .artist span::before { padding-inline: 5px 9px; }
+  .offer-heading { margin-bottom: 8px; }
+  .work-offer .help { justify-content: flex-end; min-width: 44px; min-height: 44px; }
+  .work-offer .help svg { width: 20px; height: 20px; }
+  .work-offer .help span { display: none; }
+}
+@container work-info (max-width: 310px) {
+  .work-heading .artist span { display: block; }
+  .work-heading .artist span::before { content: none; }
 }
 
 /* Rental period and quote */
@@ -178,7 +229,6 @@
 @media (max-width: 460px) {
   .rental-tiers { gap: 6px; }
   .rental-tiers button strong, .rental-summary div:last-child { font-size: 12px; }
-  .frame-link { font-size: 13px; }
 }
 @media (max-width: 375px) {
   .rental-heading h2 { font-size: 15px; }

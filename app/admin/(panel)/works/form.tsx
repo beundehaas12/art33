@@ -94,7 +94,7 @@ export function WorkForm({ work = blank, initialError = "" }: { work?: WorkDraft
             <fieldset key={lang} lang={lang}>
               <legend>{lang === "nl" ? "Nederlands" : "English"}</legend>
               <div className="pair">
-                <label>{lang === "nl" ? "Herkomst" : "Origin"}<input name={"origin_" + lang} defaultValue={work[lang].origin} required /></label>
+                <label>{lang === "nl" ? "Herkomst (stad, land)" : "Origin (city, country)"}<input name={"origin_" + lang} defaultValue={work[lang].origin} required /></label>
                 <label>{lang === "nl" ? "Techniek" : "Medium"}<input name={"medium_" + lang} defaultValue={work[lang].medium} required /></label>
                 <label className="span">{lang === "nl" ? "Beschrijving" : "Description"}
                   <textarea name={"description_" + lang} rows={4} defaultValue={work[lang].description} required />

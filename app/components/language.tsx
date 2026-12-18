@@ -1,9 +1,12 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useId, useState, type ReactNode } from "react";
+import { Check, ChevronDown, Globe } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { copy, languageCookie, money, type Language } from "@/lib/i18n";
 import type { Copy } from "@/lib/copy";
+import { Brush } from "./marks";
+import { useDropdown } from "./use-dropdown";
 
 const Locale = createContext<{ language: Language; select: (lang: Language) => void; texts: { en: Copy; nl: Copy } } | null>(null);
 
@@ -30,11 +33,43 @@ export function useLanguage() {
 
 export function LanguageSwitch() {
   const { language, select, t } = useLanguage();
+  const { open, toggle, dismiss, trigger, container } = useDropdown();
+  const id = useId();
+  const languages = [
+    { code: "nl", name: t.dutchName, short: t.dutchShort },
+    { code: "en", name: t.englishName, short: t.englishShort },
+  ] as const;
+  const current = languages.find(item => item.code === language)!;
+
   return (
-    <div className="languages" role="group" aria-label={t.languageLabel}>
-      <button lang="nl" aria-label={t.dutchName} title={t.dutchName} aria-pressed={language === "nl"} onClick={() => select("nl")}>{t.dutchShort}</button>
-      <span aria-hidden="true">/</span>
-      <button lang="en" aria-label={t.englishName} title={t.englishName} aria-pressed={language === "en"} onClick={() => select("en")}>{t.englishShort}</button>
+    <div className="languages" ref={container} onKeyDown={event => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      if (!open) toggle();
+      const backwards = event.key === "ArrowUp";
+      const index = languages.findIndex((_, i) => (event.target as HTMLElement).id === id + "-" + i);
+      const next = index < 0 ? (backwards ? languages.length - 1 : 0)
+        : (index + (backwards ? -1 : 1) + languages.length) % languages.length;
+      requestAnimationFrame(() => document.getElementById(id + "-" + next)?.focus());
+    }}>
+      <button type="button" className="language-toggle" ref={trigger} onClick={toggle}
+        aria-expanded={open} aria-controls={open ? id : undefined}
+        aria-label={`${t.languageLabel}, ${current.name}`}>
+        <Globe size={18} aria-hidden="true" />
+        {current.short}
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="language-options" id={id} role="group" aria-label={t.languageLabel}>
+          {languages.map(({ code, name }, index) => (
+            <button type="button" id={id + "-" + index} key={code} lang={code}
+              aria-pressed={language === code} onClick={() => { select(code); dismiss(); }}>
+              <span>{name}{language === code && <Brush />}</span>
+              {language === code && <Check size={17} aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

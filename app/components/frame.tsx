@@ -100,7 +100,6 @@ export function Frame({ children, year, email }: { children: ReactNode; year: st
             <nav aria-label={t.main}>{navigation}</nav>
             <div className="header-actions">
               <LanguageSwitch />
-              {contact}
               <button className="menu-button" aria-label={t.openMenu} onClick={() => setPanel("menu")}><Menu size={26} /></button>
             </div>
           </div>
