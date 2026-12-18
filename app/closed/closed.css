@@ -1,0 +1,94 @@
+.opening {
+  --content-width: 88rem;
+  --gutter: clamp(20px, 4vw, 72px);
+  position: relative;
+  background-color: var(--paper);
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  isolation: isolate;
+  overflow-wrap: anywhere;
+}
+.opening::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/grain.svg");
+  opacity: .09;
+  pointer-events: none;
+  z-index: -1;
+}
+.opening header, .opening footer, .opening-actions, .opening-access, .opening footer a {
+  display: flex;
+  align-items: center;
+}
+.opening header, .opening footer { justify-content: space-between; gap: 12px; }
+.opening header { padding-block: clamp(20px, 3.2svh, 36px); }
+.opening .brand { height: auto; }
+.opening-actions { gap: clamp(12px, 2vw, 30px); }
+.opening-access, .opening footer a { min-height: 44px; gap: 8px; font-size: 15px; font-weight: 630; }
+.opening .language-toggle { border-color: transparent; padding-inline: 5px; gap: 6px; }
+.opening .language-toggle:hover { background: white; }
+.opening-access:hover, .opening footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.opening main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding-block: clamp(16px, 4svh, 36px) clamp(30px, 6svh, 92px);
+}
+.hanging-print {
+  position: relative;
+  width: clamp(130px, min(29svh, 47vw), 305px);
+  aspect-ratio: 260 / 224;
+  background: url("./frame.svg") center / contain no-repeat;
+  transform-origin: 50% 5%;
+  animation: hang 1.6s ease-in-out;
+}
+.hanging-print .star { position: absolute; width: 35%; left: 32.5%; top: 38%; transform: rotate(-8deg); }
+@keyframes hang {
+  0% { transform: rotate(9deg); }
+  36% { transform: rotate(-4deg); }
+  68% { transform: rotate(1.5deg); }
+}
+.opening h1 {
+  font-size: clamp(44px, min(18vw, 20svh), 230px);
+  letter-spacing: -.025em;
+  margin: clamp(24px, 4svh, 45px) 0 .3em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.opening:lang(en) h1 { font-size: clamp(38px, min(14.5vw, 19svh), 212px); }
+.opening h1 span { position: relative; display: inline-block; max-width: 100%; }
+.opening .display .brush { width: 110%; height: .145em; left: -4%; top: 98%; transform: rotate(-2deg); }
+.opening main p {
+  font-size: clamp(17px, 1.55vw, 22px);
+  color: #41403b;
+  max-width: 48ch;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.opening footer { border-top: 1px solid #12121036; padding-block: 14px max(14px, env(safe-area-inset-bottom)); }
+.opening footer small { font-size: 14px; color: var(--muted); }
+.opening-dialog { width: 440px; }
+.opening-dialog form { display: grid; gap: 18px; }
+.opening-dialog .display { margin: 0 28px 4px 0; }
+.opening-dialog label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; }
+.opening-dialog input { width: 100%; min-width: 0; border: 1px solid #c9c7c0; padding: 12px; border-radius: 6px; background: white; font-size: 16px; font-weight: 420; }
+.opening-dialog .solid { min-height: 50px; margin-top: 6px; }
+.opening-dialog [role=alert] { margin: 0; font-size: 15px; }
+@media (max-width: 540px) {
+  .opening header { padding-block: 14px; }
+  .opening .brand { width: clamp(76px, 24vw, 98px); }
+  .opening .language-toggle { font-size: 13px; }
+  .opening-access, .opening footer a { font-size: 14px; gap: 5px; }
+  .opening footer small { font-size: 12px; }
+  .opening h1 { margin-bottom: 32px; }
+  .opening main p { max-width: 34ch; }
+}
+@media (max-height: 640px) {
+  .opening main { padding-block: 12px 24px; }
+  .opening footer { padding-block: 8px max(8px, env(safe-area-inset-bottom)); }
+}

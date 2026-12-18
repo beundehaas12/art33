@@ -33,10 +33,20 @@ function problem(message: string) {
 export async function signIn(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const next = formData.get("next") === "/" ? "/" : "/admin";
   const session = await createSessionClient();
   const { error } = await session.auth.signInWithPassword({ email, password });
-  if (error) redirect("/admin/login?error=1");
-  redirect("/admin");
+  if (error) redirect(next === "/" ? "/closed?error=1" : "/admin/login?error=1");
+  redirect(next);
+}
+
+export async function setSiteClosed(formData: FormData) {
+  await requireOwner();
+  const closed = field(formData, "closed") === "1";
+  const session = await createSessionClient();
+  const { data, error } = await session.from("site_gate").update({ closed }).eq("id", 1).select("closed").single();
+  if (error || !data) redirect("/admin?error=gate");
+  revalidatePath("/", "layout");
 }
 
 export async function signOut() {

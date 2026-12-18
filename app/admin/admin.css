@@ -10,6 +10,8 @@
 .admin-banner .brand { width: 110px; }
 .admin-banner a { gap: 5px; }
 .admin-banner .header-actions { font-size: 15px; }
+.site-gate { gap: 10px; }
+.site-gate span { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .admin-banner .pill { gap: 9px; min-height: 40px; }
 .eyebrow, .directory-head, .copy-row.head {
   font-size: 12px;

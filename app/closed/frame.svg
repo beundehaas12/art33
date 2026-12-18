@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="224" viewBox="0 0 260 224" fill="#141411">
+  <defs>
+    <pattern id="hatch" width="3.7" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0h1.7L1 10H0z"/>
+    </pattern>
+    <filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".36" numOctaves="3" seed="3" result="fibers"/>
+      <feDisplacementMap in="SourceGraphic" in2="fibers" scale="2.3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <g filter="url(#ink)">
+    <path d="M55 76Q92 45 129 9L200 54 192 53 130 13 61 74Z"/>
+    <path d="M56 79 131 10 198 55 131 12Z"/>
+    <path d="M126 6Q134 3 135 9L134 14 129 17Q120 15 126 6"/>
+    <path d="M126 9l4-2-3 5z" fill="#faf9f6"/>
+    <g transform="rotate(-8 130 130)">
+      <path fill="url(#hatch)" stroke="#141411" stroke-width="1.6" d="M43 204 51 212 225 212 224 66 216 58 215 204Z"/>
+      <path fill-rule="evenodd" d="M39 54 86 55 175 54 219 55 218 123 220 205 119 207 40 206 41 118Z M46 61 48 200 122 199 213 201 212 60 136 62Z"/>
+      <path fill-rule="evenodd" d="M52 67 207 65 206 98 208 194 51 195Z M56 70 55 191 204 190 202 68Z"/>
+      <path d="M42 56 59 72 43 61ZM219 55 201 72 215 55ZM216 205 202 189 205 189ZM41 203 56 189 56 193Z"/>
+      <path d="M37 87 39 61 38 159ZM47 54 114 52 159 54ZM146 64 211 63 210 132 209 64ZM218 101 222 200 220 182ZM50 103 49 186 48 147ZM58 197 164 197 91 199ZM71 209 225 210 226 213Z"/>
+      <path d="M34 67 15 60 16 56 22 58ZM35 55 18 37 22 34 27 39ZM45 49 39 27 44 26 46 39ZM229 180 250 187 248 192 242 189ZM230 193 245 206 242 210 239 207Z"/>
+    </g>
+  </g>
+</svg>

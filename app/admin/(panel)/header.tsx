@@ -12,8 +12,10 @@ const links = [
   { href: "/admin/pricing", label: "Rental pricing", icon: Tags },
 ];
 
-export function AdminHeader({ signOut, newEnquiries = 0, latestEnquiryId, logo = "/images/art33.webp", mark = "ART33" }: {
+export function AdminHeader({ signOut, setSiteClosed, closed = true, newEnquiries = 0, latestEnquiryId, logo = "/images/art33.webp", mark = "ART33" }: {
   signOut: () => Promise<void>;
+  setSiteClosed: (formData: FormData) => Promise<void>;
+  closed?: boolean;
   newEnquiries?: number;
   latestEnquiryId?: string | null;
   logo?: string;
@@ -31,6 +33,11 @@ export function AdminHeader({ signOut, newEnquiries = 0, latestEnquiryId, logo =
             <span className="eyebrow">Admin</span>
           </div>
           <div className="header-actions">
+            <form action={setSiteClosed} className="site-gate">
+              <span>{closed ? "Work in progress" : "Open to visitors"}</span>
+              <input type="hidden" name="closed" value={closed ? "0" : "1"} />
+              <button className="pill" type="submit">{closed ? "Open the site" : "Close the site"}</button>
+            </form>
             <Link href="/">View site <ArrowUpRight size={17} /></Link>
             <form action={signOut}>
               <button className="pill solid" aria-label="Sign out" type="submit"><LogOut size={16} /><span>Sign out</span></button>
